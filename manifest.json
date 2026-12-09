@@ -10,12 +10,12 @@
   "orientation": "portrait",
   "icons": [
     {
-      "src": "20age_novo.png",
+      "src": "Cristal_Logo.png",
       "sizes": "192x192",
       "type": "image/png"
     },
     {
-      "src": "20age_novo.png",
+      "src": "Cristal_Logo.png",
       "sizes": "512x512",
       "type": "image/png"
     }
