@@ -1,0 +1,2831 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Ficha de RPG - 20Age</title>
+	<link rel="manifest" href="manifest.json">
+	<meta name="theme-color" content="#000000">
+	<meta name="apple-mobile-web-app-capable" content="yes">
+	<meta name="apple-mobile-web-app-status-bar-style" content="black">
+	<meta name="apple-mobile-web-app-title" content="Ficha 20Age">
+	<link rel="apple-touch-icon" href="20age_novo.png">
+    <style>
+        :root {
+            --primary-color: #000000;
+            --bg-color: #ffffff;
+            --card-bg: rgba(255, 255, 255, 0.75);
+            --text-color: #000000;
+            --border-color: #000000;
+            --accent-gray: #D0CECE;
+        }
+
+        body {
+            font-family: "Arial Narrow", Arial, sans-serif;
+            background-color: var(--bg-color);
+            color: var(--text-color);
+            margin: 0;
+            padding: 10px;
+            padding-top: 50px;
+            position: relative;
+        }
+
+        body::before {
+            content: "";
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100vw;
+            height: 100vh;
+            background-image: url('20age_novo.png');
+            background-repeat: no-repeat;
+            background-position: center;
+            background-size: 55% auto;
+            opacity: 0.18;
+            z-index: -1;
+            pointer-events: none;
+        }
+
+        /* MENU SUPERIOR FIXO */
+        .top-menu {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            background-color: #000000;
+            color: #ffffff;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 8px 15px;
+            box-sizing: border-box;
+            z-index: 1000;
+            border-bottom: 2px solid #333;
+            font-family: "Ink Free", Impact, fantasy;
+            font-weight: bold;
+        }
+
+        .top-menu .menu-title { font-size: 1.1rem; letter-spacing: 1px; }
+        .top-menu .menu-buttons { display: flex; gap: 10px; }
+
+        .menu-btn {
+            background-color: #333333;
+            color: #ffffff;
+            border: 1px solid #777;
+            padding: 4px 10px;
+            font-size: 0.85rem;
+            cursor: pointer;
+            border-radius: 2px;
+            font-family: "Ink Free", Impact, fantasy;
+            font-weight: bold;
+            margin: 0;
+            box-shadow: none;
+            width: auto;
+        }
+        .menu-btn:hover { background-color: #555555; }
+        .menu-btn-danger { background-color: #78281f; border-color: #a93226; }
+        .menu-btn-danger:hover { background-color: #a93226; }
+
+        .container { max-width: 600px; margin: 0 auto; position: relative; z-index: 1; }
+
+        .card-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid #000;
+            padding-bottom: 3px;
+            margin-top: 15px;
+            margin-bottom: 10px;
+        }
+
+        .card-header h2 {
+            font-family: "Ink Free", Impact, fantasy;
+            font-weight: bold;
+            color: var(--primary-color);
+            font-size: 1.4rem;
+            margin: 0;
+            border: none;
+            padding: 0;
+        }
+
+        .btn-toggle {
+            background: #000;
+            color: #fff;
+            border: 1px solid #000;
+            padding: 2px 8px;
+            font-size: 0.9rem;
+            cursor: pointer;
+            font-family: monospace;
+            border-radius: 2px;
+            width: auto;
+            margin: 0;
+            box-shadow: none;
+        }
+
+        .card-body { display: block; }
+        .card-body.collapsed { display: none; }
+
+        h3 {
+            font-family: "Ink Free", Impact, fantasy;
+            font-weight: bold;
+            color: var(--primary-color);
+            text-align: left;
+            font-size: 1.1rem;
+            margin: 10px 0 5px 0;
+        }
+
+        .card {
+            background: var(--card-bg);
+            border: 2px solid #000000;
+            border-radius: 4px;
+            padding: 12px;
+            margin-bottom: 12px;
+            box-shadow: 3px 3px 0px rgba(0,0,0,0.8);
+            backdrop-filter: blur(2px);
+        }
+
+        .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+        .grid-3 { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; }
+        .grid-4 { display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px; }
+
+        label {
+            display: block;
+            font-family: "Ink Free", Impact, fantasy;
+            font-size: 0.95rem;
+            font-weight: bold;
+            margin-top: 6px;
+            color: #000;
+        }
+
+        input, select, textarea {
+            font-family: "Arial Narrow", Arial, sans-serif;
+            width: 100%;
+            padding: 6px;
+            margin-top: 2px;
+            border: 1px solid var(--border-color);
+            border-radius: 2px;
+            box-sizing: border-box;
+            font-size: 1rem;
+            background-color: rgba(255, 255, 255, 0.9);
+        }
+
+        input:disabled, select:disabled, textarea:disabled {
+            background-color: #e0e0e0 !important;
+            color: #666666 !important;
+            cursor: not-allowed;
+            opacity: 0.75;
+        }
+
+        button {
+            font-family: "Ink Free", Impact, fantasy;
+            font-weight: bold;
+            background-color: #000000;
+            color: white;
+            border: 2px solid #000;
+            padding: 8px 12px;
+            border-radius: 2px;
+            cursor: pointer;
+            font-size: 1rem;
+            width: 100%;
+            margin-top: 8px;
+            box-shadow: 2px 2px 0px rgba(0,0,0,0.5);
+        }
+        button:hover { background-color: #333333; }
+
+        .btn-small { padding: 4px 8px; font-size: 0.85rem; margin-top: 2px; width: auto; font-family: "Ink Free", Impact, fantasy; font-weight: bold; }
+        .btn-danger { background-color: #a93226; }
+        .btn-danger:hover { background-color: #78281f; }
+        .btn-sell { background-color: #1e6f38; }
+        .btn-sell:hover { background-color: #145228; }
+
+        .quick-step-row {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 3px;
+            margin-top: 4px;
+        }
+        .btn-quick-step {
+            font-family: "Arial Narrow", Arial, sans-serif;
+            font-size: 0.78rem;
+            font-weight: bold;
+            padding: 2px 3px;
+            margin: 0;
+            width: 100%;
+            box-shadow: none;
+            border: 1px solid #000;
+            background-color: #f4f4f4;
+            color: #000;
+        }
+        .btn-quick-step:hover { background-color: #dcdcdc; }
+        .btn-quick-step.neg { background-color: #f9d6d5; }
+        .btn-quick-step.neg:hover { background-color: #f2b5b3; }
+        .btn-quick-step.pos { background-color: #d4efdf; }
+        .btn-quick-step.pos:hover { background-color: #b2e2c6; }
+
+        .acoes-header-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+            flex-wrap: wrap;
+            margin: 10px 0 6px 0;
+        }
+
+        .acoes-header-row h3 {
+            margin: 0;
+        }
+
+        .banco-acao-item {
+            background: rgba(255, 255, 255, 0.95);
+            border: 1px solid #000;
+            border-left: 4px solid #000;
+            border-radius: 2px;
+            padding: 8px;
+            margin-top: 8px;
+        }
+
+        .stat-box {
+            background: var(--accent-gray);
+            border: 1px solid #000;
+            padding: 8px;
+            border-radius: 2px;
+            text-align: center;
+        }
+
+        .stat-value {
+            font-family: "Arial Narrow", Arial, sans-serif;
+            font-size: 1.2rem;
+            font-weight: bold;
+            color: #000;
+            margin-top: 2px;
+        }
+
+        table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; }
+        th, td { border: 1px solid #000; padding: 4px; text-align: center; background: rgba(255, 255, 255, 0.75); }
+        th { font-family: "Ink Free", Impact, fantasy; font-size: 0.95rem; background-color: var(--accent-gray); color: #000; font-weight: bold; }
+        td input, td select { padding: 3px; font-size: 0.85rem; text-align: center; }
+        td:first-child { text-align: left; font-weight: bold; }
+
+        .action-card {
+            background: rgba(253, 254, 254, 0.85);
+            border: 1px solid #000;
+            border-left: 4px solid #000;
+            padding: 8px;
+            margin-top: 8px;
+            border-radius: 2px;
+        }
+        .action-title {
+            font-family: "Ink Free", Impact, fantasy;
+            font-size: 1.1rem;
+            font-weight: bold;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            gap: 8px;
+        }
+        .mao-badge {
+            font-family: "Arial Narrow", Arial, sans-serif;
+            font-size: 0.75rem;
+            font-weight: bold;
+            background: #ececec;
+            border: 1px solid #000;
+            padding: 1px 5px;
+            border-radius: 2px;
+            margin-left: 6px;
+            vertical-align: middle;
+        }
+        .action-details { font-size: 0.85rem; color: #333; margin-top: 4px; }
+        .total-badge {
+            background-color: var(--accent-gray);
+            padding: 2px 8px;
+            border: 1px solid #000;
+            font-family: "Arial Narrow", Arial, sans-serif;
+            font-size: 0.95rem;
+        }
+
+        .tabs-container {
+            display: flex;
+            gap: 4px;
+            flex-wrap: wrap;
+            margin-bottom: 10px;
+            border-bottom: 2px solid #000;
+            padding-bottom: 6px;
+        }
+        .tab-btn {
+            font-family: "Ink Free", Impact, fantasy;
+            font-size: 0.85rem;
+            font-weight: bold;
+            padding: 4px 8px;
+            background: #e0e0e0;
+            color: #000;
+            border: 1px solid #000;
+            border-radius: 2px 2px 0 0;
+            cursor: pointer;
+            width: auto;
+            margin: 0;
+            box-shadow: none;
+        }
+        .tab-btn.active { background: #000; color: #fff; }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 10;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+        }
+        .modal-content {
+            background-color: rgba(255, 255, 255, 0.95);
+            margin: 10% auto;
+            padding: 15px;
+            border: 2px solid #000;
+            width: 90%;
+            max-width: 480px;
+            border-radius: 4px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+        .modal-content.draggable-modal {
+            position: fixed;
+            margin: 0;
+            top: 8vh;
+            left: 50%;
+            transform: translateX(-50%);
+            max-height: 80vh;
+            display: flex;
+            flex-direction: column;
+            box-sizing: border-box;
+        }
+        .modal-drag-header {
+            cursor: move;
+            user-select: none;
+            touch-action: none;
+            background: var(--accent-gray);
+            border: 1px solid #000;
+            padding: 6px 10px;
+            border-radius: 2px;
+            margin: 0 0 8px 0 !important;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .modal-scroll-body {
+            overflow-y: auto;
+            flex: 1 1 auto;
+            min-height: 0;
+            padding-right: 2px;
+        }
+        .modal-footer-actions {
+            flex-shrink: 0;
+            padding-top: 8px;
+            border-top: 1px solid #000;
+            margin-top: 8px;
+        }
+        .tag-var {
+            display: inline-block;
+            background: var(--accent-gray);
+            border: 1px solid #000;
+            padding: 2px 6px;
+            margin: 3px;
+            font-size: 0.8rem;
+            cursor: pointer;
+            border-radius: 2px;
+            font-weight: bold;
+        }
+        .tag-var:hover { background: #b2bec3; }
+
+        .char-photo-container {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            margin-top: 8px;
+        }
+        .char-avatar-preview {
+            width: 100px;
+            height: 100px;
+            border: 2px solid #000;
+            border-radius: 4px;
+            background: #ddd;
+            object-fit: cover;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            text-align: center;
+            color: #555;
+        }
+
+        @media print {
+            .top-menu, button, .btn-toggle, input[type="file"] {
+                display: none !important;
+            }
+            body {
+                padding-top: 0;
+                background: white !important;
+            }
+            body::before {
+                display: none;
+            }
+            .container {
+                max-width: 100% !important;
+            }
+            #secaoAcoesCombate {
+                page-break-before: always;
+                break-before: page;
+            }
+        }
+    </style>
+</head>
+<body>
+
+<!-- MENU SUPERIOR FIXO -->
+<header class="top-menu">
+    <div class="menu-title">Ficha RPG - 20Age</div>
+    <div class="menu-buttons">
+        <button type="button" class="menu-btn" onclick="dispararCarregarPersonagem()">📁 Carregar</button>
+        <button type="button" class="menu-btn" onclick="window.print()">🖨️ Imprimir</button>
+        <button type="button" class="menu-btn menu-btn-danger" onclick="confirmarLimparFicha()">🗑️ Novo</button>
+    </div>
+</header>
+
+<input type="file" id="inputFilePersonagem" accept=".json" style="display: none;" onchange="carregarPersonagemArquivo(event)">
+<input type="file" id="inputFileFoto" accept="image/*" style="display: none;" onchange="processarFotoPersonagem(event)">
+
+<div class="container">
+    <!-- SEÇÃO 1: DADOS PESSOAIS & EVOLUÇÃO -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Dados Pessoais & Evolução</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <label>Foto do Personagem:</label>
+            <div class="char-photo-container">
+                <img id="avatarPreview" class="char-avatar-preview" src="" alt="Sem foto">
+                <div style="flex: 1;">
+                    <button type="button" class="btn-small" onclick="document.getElementById('inputFileFoto').click()">Enviar / Alterar Foto</button>
+                    <button type="button" class="btn-small btn-danger" onclick="removerFotoPersonagem()" style="margin-left: 5px;">Remover</button>
+                </div>
+            </div>
+
+            <label style="margin-top: 10px;">Nome do Personagem:</label>
+            <input type="text" id="nome" placeholder="Ex: Arion de Lucis">
+
+            <div class="grid-2">
+                <div>
+                    <label>Raça:</label>
+                    <select id="selectRaca" onchange="recalcularTudo()">
+                        <option value="">Selecione...</option>
+                        <option value="Humano">Humano</option>
+                        <option value="Demi-Humano">Demi-Humano</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Idade:</label>
+                    <input type="number" id="idade" placeholder="Ex: 20">
+                </div>
+            </div>
+
+            <label>Identidade (Papel/Profissão):</label>
+            <input type="text" id="identidade" placeholder="Ex: Investigador / Caçador">
+
+            <label>Aparência:</label>
+            <textarea id="aparencia" rows="2" placeholder="Cabelos, olhos, vestimentas..."></textarea>
+
+            <label>Características / Alinhamento:</label>
+            <input type="text" id="caracteristicas" placeholder="Índole e comportamento">
+
+            <hr style="margin: 15px 0; border:0; border-top:1px solid #000;">
+
+            <div class="grid-2">
+                <div>
+                    <label>Exp Total:</label>
+                    <input type="number" id="expTotal" value="2000" onchange="recalcularTudo()">
+                </div>
+                <div>
+                    <label>Exp Restante (Disponível):</label>
+                    <input type="number" id="expRestante" readonly style="background:var(--accent-gray); font-weight:bold;">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 2: CLASSES / ESPECIALIZAÇÕES -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Classes / Especializações</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <label>Especialidades e Níveis (Cada nível custa 450 XP):</label>
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 50%;">Classe</th>
+                        <th style="width: 30%;">Nível</th>
+                        <th style="width: 20%;">Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaClassesBody"></tbody>
+            </table>
+            <div class="grid-2" style="margin-top: 8px;">
+                <select id="selectNovaClasse">
+                    <option value="Agua - Black Magic">Agua - Black Magic</option>
+                    <option value="Agua - White Magic">Agua - White Magic</option>
+                    <option value="Agua - Tecnica">Agua - Tecnica</option>
+                    <option value="Fogo - Black Magic">Fogo - Black Magic</option>
+                    <option value="Fogo - White Magic">Fogo - White Magic</option>
+                    <option value="Fogo - Tecnica">Fogo - Tecnica</option>
+                    <option value="Vento - Black Magic">Vento - Black Magic</option>
+                    <option value="Vento - White Magic">Vento - White Magic</option>
+                    <option value="Vento - Tecnica">Vento - Tecnica</option>
+                    <option value="Terra - Black Magic">Terra - Black Magic</option>
+                    <option value="Terra - White Magic">Terra - White Magic</option>
+                    <option value="Terra - Tecnica">Terra - Tecnica</option>
+                    <option value="Luz - Black Magic">Luz - Black Magic</option>
+                    <option value="Luz - White Magic">Luz - White Magic</option>
+                    <option value="Luz - Tecnica">Luz - Tecnica</option>
+                    <option value="Sombras - Black Magic">Sombras - Black Magic</option>
+                    <option value="Sombras - White Magic">Sombras - White Magic</option>
+                    <option value="Sombras - Tecnica">Sombras - Tecnica</option>
+                </select>
+                <div style="display: flex; gap: 5px;">
+                    <input type="number" id="inputNovoNivel" value="1" min="1" max="5" placeholder="Nv">
+                    <button type="button" onclick="adicionarClasse()" class="btn-small">+ Classe</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 3: ATRIBUTOS BÁSICOS -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Atributos Base</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <div class="grid-4">
+                <div class="stat-box">
+                    <label>Físico</label>
+                    <input type="number" id="attrFisico" value="" min="0" placeholder="--" onchange="recalcularTudo()">
+                </div>
+                <div class="stat-box">
+                    <label>Mental</label>
+                    <input type="number" id="attrMental" value="" min="0" placeholder="--" onchange="recalcularTudo()">
+                </div>
+                <div class="stat-box">
+                    <label>Social</label>
+                    <input type="number" id="attrSocial" value="" min="0" placeholder="--" onchange="recalcularTudo()">
+                </div>
+                <div class="stat-box">
+                    <label>Cognitivo</label>
+                    <input type="number" id="attrCognitivo" value="" min="0" placeholder="--" onchange="recalcularTudo()">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 4: TABELA DE TESTES -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Testes</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Teste (Origem)</th>
+                        <th>Total</th>
+                        <th>Base</th>
+                        <th>Períc</th>
+                        <th>R/C</th>
+                        <th>Equip</th>
+                        <th>Temp</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaTestesBody"></tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 5: DEFESAS E RESISTÊNCIAS (RE) -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Defesas & Resistências (RE)</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Defesa</th>
+                        <th>Total</th>
+                        <th>Bônus Extra</th>
+                        <th>Resistência (RE)</th>
+                    </tr>
+                </thead>
+                <tbody>
+                    <tr>
+                        <td><strong>Defesa Física</strong></td>
+                        <td><span id="totDefFisica" class="stat-value">--</span></td>
+                        <td><input type="number" id="bonusDefFisica" value="" placeholder="0" onchange="onBonusDefFisicoChange()" style="width: 60px;"></td>
+                        <td><span id="reFisico" style="font-weight:bold;">--</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Defesa Mágica</strong></td>
+                        <td><span id="totDefMagica" class="stat-value">--</span></td>
+                        <td><input type="number" id="bonusDefMagica" value="" placeholder="0" onchange="onBonusDefMagicoChange()" style="width: 60px;"></td>
+                        <td><span id="reMental" style="font-weight:bold;">--</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Malícia</strong></td>
+                        <td><span id="totMalicia" class="stat-value">--</span></td>
+                        <td><input type="number" id="bonusMalicia" value="" placeholder="0" onchange="recalcularTudo()" style="width: 60px;"></td>
+                        <td><span id="reSocial" style="font-weight:bold;">--</span></td>
+                    </tr>
+                    <tr>
+                        <td><strong>Esquiva</strong></td>
+                        <td><span id="totEsquiva" class="stat-value">--</span></td>
+                        <td><input type="number" id="bonusEsquiva" value="" placeholder="0" onchange="recalcularTudo()" style="width: 60px;"></td>
+                        <td><span id="reCognitivo" style="font-weight:bold;">--</span></td>
+                    </tr>
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 6: CONTROLES DINÂMICOS -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Controles Dinâmicos</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <div class="grid-2">
+                <div>
+                    <label>Multiplicador de Vida:</label>
+                    <input type="number" id="multVida" value="5" onchange="recalcularTudo()">
+                </div>
+                <div>
+                    <label>Multiplicador de Poder:</label>
+                    <input type="number" id="multPoder" value="5" onchange="recalcularTudo()">
+                </div>
+            </div>
+
+            <hr style="margin: 12px 0; border:0; border-top:1px solid #000;">
+
+            <!-- Ordem PV: Atual > Total > Debilitado > Adicional -->
+            <div class="grid-4">
+                <div class="stat-box" style="background: rgba(255,255,255,0.85); border: 2px solid #000;">
+                    <label>PV Atual</label>
+                    <input type="text" id="valPVAtual" value="0" data-ultimo-valor="0" inputmode="numeric"
+                        title="Digite o valor ou uma expressão como 10-10 ou +5 e pressione Enter"
+                        style="text-align:center; font-weight:bold; font-size:1.1rem; border:none; background:transparent; padding:2px;"
+                        onkeydown="tratarEnterRecurso(event, this)"
+                        onblur="aplicarExpressaoRecurso(this)">
+                    <div class="quick-step-row">
+                        <button type="button" class="btn-quick-step neg" onclick="ajustarRecursoRapido('valPVAtual', -5)">-5</button>
+                        <button type="button" class="btn-quick-step neg" onclick="ajustarRecursoRapido('valPVAtual', -1)">-1</button>
+                        <button type="button" class="btn-quick-step pos" onclick="ajustarRecursoRapido('valPVAtual', 1)">+1</button>
+                        <button type="button" class="btn-quick-step pos" onclick="ajustarRecursoRapido('valPVAtual', 5)">+5</button>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <label>PV Total</label>
+                    <div class="stat-value" id="valPVTotal">--</div>
+                </div>
+                <div class="stat-box">
+                    <label>PV Debilitado (&lt;30%)</label>
+                    <div class="stat-value" id="valPVDebilitado">--</div>
+                </div>
+                <div class="stat-box" style="background: rgba(255,255,255,0.85); border: 2px solid #000;">
+                    <label>PV Adicional</label>
+                    <input type="number" id="pvAdicional" value="0" style="text-align:center; font-weight:bold; font-size:1.1rem; border:none; background:transparent;" onchange="recalcularTudo()">
+                </div>
+            </div>
+
+            <div style="margin-top: 10px;"></div>
+
+            <!-- Ordem PP: Atual > Total > Exausto > Adicional -->
+            <div class="grid-4">
+                <div class="stat-box" style="background: rgba(255,255,255,0.85); border: 2px solid #000;">
+                    <label>PP Atual</label>
+                    <input type="text" id="valPPAtual" value="0" data-ultimo-valor="0" inputmode="numeric"
+                        title="Digite o valor ou uma expressão como 10-10 ou +5 e pressione Enter"
+                        style="text-align:center; font-weight:bold; font-size:1.1rem; border:none; background:transparent; padding:2px;"
+                        onkeydown="tratarEnterRecurso(event, this)"
+                        onblur="aplicarExpressaoRecurso(this)">
+                    <div class="quick-step-row">
+                        <button type="button" class="btn-quick-step neg" onclick="ajustarRecursoRapido('valPPAtual', -5)">-5</button>
+                        <button type="button" class="btn-quick-step neg" onclick="ajustarRecursoRapido('valPPAtual', -1)">-1</button>
+                        <button type="button" class="btn-quick-step pos" onclick="ajustarRecursoRapido('valPPAtual', 1)">+1</button>
+                        <button type="button" class="btn-quick-step pos" onclick="ajustarRecursoRapido('valPPAtual', 5)">+5</button>
+                    </div>
+                </div>
+                <div class="stat-box">
+                    <label>PP Total</label>
+                    <div class="stat-value" id="valPPTotal">--</div>
+                </div>
+                <div class="stat-box">
+                    <label>PP Exausto (&lt;30%)</label>
+                    <div class="stat-value" id="valPPExausto">--</div>
+                </div>
+                <div class="stat-box" style="background: rgba(255,255,255,0.85); border: 2px solid #000;">
+                    <label>PP Adicional</label>
+                    <input type="number" id="ppAdicional" value="0" style="text-align:center; font-weight:bold; font-size:1.1rem; border:none; background:transparent;" onchange="recalcularTudo()">
+                </div>
+            </div>
+
+            <hr style="margin: 12px 0; border:0; border-top:1px solid #000;">
+
+            <div class="grid-4">
+                <div class="stat-box">
+                    <label>Deslocamento</label>
+                    <div class="stat-value" id="valDeslocamento">--</div>
+                </div>
+                <div class="stat-box">
+                    <label>Desmaios</label>
+                    <input type="number" id="valDesmaios" value="0" min="0" style="background:rgba(255,255,255,0.9);">
+                </div>
+                <div class="stat-box">
+                    <label>Motivação</label>
+                    <input type="number" id="valMotivacao" value="0" min="0" style="background:rgba(255,255,255,0.9);">
+                </div>
+                <div class="stat-box">
+                    <label>Moeda</label>
+                    <input type="number" id="valMoeda" value="0" min="0" style="background:rgba(255,255,255,0.9);">
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 7: INVENTÁRIO & EQUIPAMENTOS -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Inventário & Equipamentos</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <h3>Equipamentos em Uso</h3>
+            
+            <label>Mão Principal:</label>
+            <div style="display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 6px;">
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Nome Personalizado</label>
+                    <input type="text" id="eqMaoPrimariaNome" placeholder="Ex: Adaga Enferrujada">
+                </div>
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Tipo Equipamento</label>
+                    <select id="eqMaoPrimariaTipo" onchange="onMaoPrimariaChange()">
+                        <option value="">Nenhum</option>
+                        <option value="adaga">Adaga</option>
+                        <option value="arma_de_fogo_um">Arma de fogo (uma mão)</option>
+                        <option value="azagaia">Azagaia</option>
+                        <option value="besta_de_mao">Besta de Mão</option>
+                        <option value="clava_porrete">Clava/Porrete</option>
+                        <option value="escudo">Escudo</option>
+                        <option value="escudo_do_conjurador">Escudo do Conjurador</option>
+                        <option value="espada">Espada</option>
+                        <option value="grimorio">Grimório</option>
+                        <option value="machadinha">Machadinha</option>
+                        <option value="mangual">Mangual</option>
+                        <option value="martelo_leve">Martelo Leve</option>
+                        <option value="varinha">Varinha</option>
+                        <option value="luvas_soqueira">Luvas/Soqueira</option>
+                        <option value="arco_besta">Arco/Besta</option>
+                        <option value="arma_de_fogo">Arma de Fogo</option>
+                        <option value="chicote">Chicote</option>
+                        <option value="bastao">Bastão</option>
+                        <option value="bumerangue_shuriken">Bumerangue/Shuriken</option>
+                        <option value="cajado">Cajado</option>
+                        <option value="espada_longa">Espada longa</option>
+                        <option value="lanca">Lança</option>
+                        <option value="machado_de_guerra">Machado de guerra</option>
+                        <option value="martelo_pesado">Martelo Pesado</option>
+                        <option value="zarabatana">Zarabatana</option>
+                        <option value="foice">Foice</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Modificador</label>
+                    <input type="number" id="eqMaoPrimariaMod" value="" placeholder="" onchange="recalcularTudo()">
+                </div>
+            </div>
+
+            <label>Mão Secundária:</label>
+            <div style="display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 6px;">
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Nome Personalizado</label>
+                    <input type="text" id="eqMaoSecundariaNome" placeholder="Ex: Broquel Antigo">
+                </div>
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Tipo Equipamento</label>
+                    <select id="eqMaoSecundariaTipo" onchange="onMaoSecundariaChange()">
+                        <option value="">Nenhum</option>
+                        <option value="adaga">Adaga</option>
+                        <option value="arma_de_fogo_um">Arma de fogo (uma mão)</option>
+                        <option value="azagaia">Azagaia</option>
+                        <option value="besta_de_mao">Besta de Mão</option>
+                        <option value="clava_porrete">Clava/Porrete</option>
+                        <option value="escudo">Escudo</option>
+                        <option value="escudo_do_conjurador">Escudo do Conjurador</option>
+                        <option value="espada">Espada</option>
+                        <option value="grimorio">Grimório</option>
+                        <option value="machadinha">Machadinha</option>
+                        <option value="mangual">Mangual</option>
+                        <option value="martelo_leve">Martelo Leve</option>
+                        <option value="varinha">Varinha</option>
+                        <option value="luvas_soqueira">Luvas/Soqueira</option>
+                        <option value="arco_besta">Arco/Besta</option>
+                        <option value="arma_de_fogo">Arma de Fogo</option>
+                        <option value="chicote">Chicote</option>
+                        <option value="bastao">Bastão</option>
+                        <option value="bumerangue_shuriken">Bumerangue/Shuriken</option>
+                        <option value="cajado">Cajado</option>
+                        <option value="espada_longa">Espada longa</option>
+                        <option value="lanca">Lança</option>
+                        <option value="machado_de_guerra">Machado de guerra</option>
+                        <option value="martelo_pesado">Martelo Pesado</option>
+                        <option value="zarabatana">Zarabatana</option>
+                        <option value="foice">Foice</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Modificador</label>
+                    <input type="number" id="eqMaoSecundariaMod" value="" placeholder="" onchange="recalcularTudo()">
+                </div>
+            </div>
+
+            <label>Corpo (Armadura):</label>
+            <div style="display: grid; grid-template-columns: 2fr 1fr 1fr; gap: 8px;">
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Nome</label>
+                    <input type="text" id="eqCorpoNome" placeholder="Nome da Armadura">
+                </div>
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Mod. Def. Fís</label>
+                    <input type="number" id="eqCorpoModFis" value="" placeholder="" onchange="recalcularTudo()">
+                </div>
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Mod. Def. Mág</label>
+                    <input type="number" id="eqCorpoModMag" value="" placeholder="" onchange="recalcularTudo()">
+                </div>
+            </div>
+
+            <label>Acessório:</label>
+            <div style="display: grid; grid-template-columns: 2fr 2fr 1fr; gap: 6px;">
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Nome</label>
+                    <input type="text" id="eqAcessorioNome" placeholder="Nome do Acessório">
+                </div>
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Aplicar no Teste</label>
+                    <select id="eqAcessorioTesteRef" onchange="recalcularTudo()">
+                        <option value="">Nenhum</option>
+                        <option value="forca">Força</option>
+                        <option value="vontade">Vontade</option>
+                        <option value="iniciativa">Iniciativa</option>
+                        <option value="sabedoria">Sabedoria</option>
+                        <option value="conjuracao">Conjuração</option>
+                        <option value="sobrevivencia">Sobrevivência</option>
+                        <option value="persuasao">Persuasão</option>
+                        <option value="intuicao">Intuição</option>
+                        <option value="sorte">Sorte</option>
+                        <option value="precisao">Precisão</option>
+                        <option value="atletismo">Atletismo</option>
+                        <option value="furtividade">Furtividade</option>
+                    </select>
+                </div>
+                <div>
+                    <label style="font-weight: normal; font-size: 0.75rem; margin-top:2px;">Modificador</label>
+                    <input type="number" id="eqAcessorioMod" value="" placeholder="" onchange="recalcularTudo()">
+                </div>
+            </div>
+
+            <hr style="margin: 15px 0; border:0; border-top:1px solid #000;">
+
+            <h3>Carga & Bolsa de Itens</h3>
+            <div class="grid-3" style="margin-bottom: 10px;">
+                <div class="stat-box">
+                    <label>Sobrepeso (desloc/2)</label>
+                    <div class="stat-value" id="cargaSobrepeso">--</div>
+                </div>
+                <div class="stat-box">
+                    <label>Máximo (desloc=0)</label>
+                    <div class="stat-value" id="cargaMaximo">--</div>
+                </div>
+                <div class="stat-box" id="boxPesoTotal">
+                    <label>Peso Total</label>
+                    <div class="stat-value" id="cargaPesoTotal">0</div>
+                </div>
+            </div>
+
+            <table>
+                <thead>
+                    <tr>
+                        <th style="width: 60%;">Nome do Item</th>
+                        <th style="width: 20%;">Qtd</th>
+                        <th style="width: 20%;">Ação</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaItensBody"></tbody>
+            </table>
+            <div style="display: flex; gap: 8px; flex-wrap: wrap; margin-top: 8px;">
+                <button type="button" onclick="adicionarItem()" class="btn-small" style="margin: 0;">+ Adicionar Item</button>
+                <button type="button" onclick="abrirModalComprarItens()" class="btn-small" style="margin: 0;">+ Adicionar item do banco</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- SEÇÃO 8: TALENTOS E AÇÕES DE COMBATE -->
+    <div class="card">
+        <div class="card-header">
+            <h2>Talentos & Habilidades Passivas</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <div id="listaTalentosContainer"></div>
+
+            <hr style="margin: 15px 0; border:0; border-top:1px solid #000;">
+
+            <h3>+ Adicionar Talento Personalizado</h3>
+            <div class="grid-2">
+                <div>
+                    <label>Nome do Talento:</label>
+                    <input type="text" id="talentoManNome" placeholder="Ex: Reflexos Apurados">
+                </div>
+                <div>
+                    <label>Origem:</label>
+                    <input type="text" id="talentoManOrigem" placeholder="Ex: Especial / Raça">
+                </div>
+            </div>
+
+            <label>Descrição:</label>
+            <textarea id="talentoManDescricao" rows="2" placeholder="Descrição do efeito do talento..."></textarea>
+
+            <button type="button" onclick="adicionarTalentoManual()" style="margin-top: 10px;">Salvar Talento na Ficha</button>
+        </div>
+    </div>
+
+    <div class="card" id="secaoAcoesCombate">
+        <div class="card-header">
+            <h2>Ações de Combate & Magias</h2>
+            <button type="button" class="btn-toggle" onclick="toggleCard(this)">[ - ]</button>
+        </div>
+        <div class="card-body">
+            <!-- ABAS DE FILTRO POR TIPO -->
+            <div class="tabs-container" id="abasFiltroAcoes">
+                <button type="button" class="tab-btn active" onclick="filtrarAcoesPorTipo('Todas', this)">Todas</button>
+                <button type="button" class="tab-btn" onclick="filtrarAcoesPorTipo('Auxiliar', this)">Auxiliar</button>
+                <button type="button" class="tab-btn" onclick="filtrarAcoesPorTipo('Principal', this)">Principal</button>
+                <button type="button" class="tab-btn" onclick="filtrarAcoesPorTipo('Extra', this)">Extra</button>
+                <button type="button" class="tab-btn" onclick="filtrarAcoesPorTipo('Reação', this)">Reação</button>
+                <button type="button" class="tab-btn" onclick="filtrarAcoesPorTipo('Turno Completo', this)">Turno Completo</button>
+                <button type="button" class="tab-btn" onclick="filtrarAcoesPorTipo('Rodada Completa', this)">Rodada Completa</button>
+                <button type="button" class="tab-btn" onclick="filtrarAcoesPorTipo('Lendário', this)">Lendário</button>
+            </div>
+
+            <div id="listaAcoesContainer"></div>
+
+            <hr style="margin: 15px 0; border:0; border-top:1px solid #000;">
+            
+            <div class="acoes-header-row">
+                <h3>+ Adicionar Ação Personalizada</h3>
+                <button type="button" onclick="abrirModalOutrasAcoes()" class="btn-small" style="margin:0;">Adicionar outras ações do banco</button>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Nome:</label>
+                    <input type="text" id="manNome" placeholder="Ex: Golpear">
+                </div>
+                <div>
+                    <label>Tipo:</label>
+                    <select id="manTipo">
+                        <option value="Auxiliar">Auxiliar</option>
+                        <option value="Principal">Principal</option>
+                        <option value="Extra">Extra</option>
+                        <option value="Reação">Reação</option>
+                        <option value="Turno Completo">Turno Completo</option>
+                        <option value="Rodada Completa">Rodada Completa</option>
+                        <option value="Lendário">Lendário</option>
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Origem:</label>
+                    <select id="manOrigem">
+                        <option value="Básico">Básico</option>
+                        <option value="Classe">Classe</option>
+                        <option value="Raça">Raça</option>
+                        <option value="Arma - Mão Principal">Arma - Mão Principal</option>
+                        <option value="Arma - Mão Secundária">Arma - Mão Secundária</option>
+                        <option value="Outros">Outros</option>
+                    </select>
+                </div>
+                <div>
+                    <label>Natureza:</label>
+                    <input type="text" id="manNatureza" placeholder="Ex: Física / Mágica">
+                </div>
+            </div>
+
+            <div class="grid-3">
+                <div>
+                    <label>Defesa Target:</label>
+                    <input type="text" id="manDefesa" placeholder="Ex: Defesa Física">
+                </div>
+                <div>
+                    <label>Teste:</label>
+                    <input type="text" id="manTeste" placeholder="Ex: Força">
+                </div>
+                <div>
+                    <label>AdE:</label>
+                    <input type="text" id="manAde" placeholder="Ex: Alvo Único">
+                </div>
+            </div>
+
+            <div class="grid-2">
+                <div>
+                    <label>Gasto:</label>
+                    <input type="text" id="manGasto" placeholder="Ex: 2 PP / 0">
+                </div>
+                <div>
+                    <label style="display: flex; justify-content: space-between; align-items: center;">
+                        <span>Fórmula:</span>
+                        <button type="button" onclick="abrirModalAjuda()" title="Ver Variáveis Válidas" style="margin: 0; padding: 1px 6px; font-size: 0.8rem; width: auto;">[ ? ]</button>
+                    </label>
+                    <input type="text" id="manFormula" placeholder="Ex: Forca + ModArma">
+                </div>
+            </div>
+
+            <label>Efeito Crítico:</label>
+            <input type="text" id="manCritico" placeholder="Ex: Dano em dobro">
+
+            <label>Descrição:</label>
+            <textarea id="manDescricao" rows="2" placeholder="Descrição completa da ação..."></textarea>
+
+            <button type="button" onclick="adicionarAcaoManual()" style="margin-top: 10px;">Salvar Ação na Ficha</button>
+        </div>
+    </div>
+
+    <!-- BOTÃO DE SALVAR -->
+    <button onclick="salvarFicha()" style="background-color: #1b4f72;">💾 Salvar Ficha Localmente / Baixar Arquivo JSON</button>
+</div>
+
+<!-- MODAL DE ITENS DO BANCO (COMPRAR OU ADICIONAR) -->
+<div id="modalComprarItens" class="modal" onclick="fecharModalSeBackdrop(event, 'modalComprarItens')">
+    <div id="modalComprarItensContent" class="modal-content draggable-modal">
+        <h3 id="modalComprarItensHeader" class="modal-drag-header" title="Arraste para mover">
+            <span>Itens do Banco</span>
+            <span style="font-size:0.75rem; font-family:'Arial Narrow', Arial, sans-serif;">⋮⋮ arrastar</span>
+        </h3>
+        <div class="modal-scroll-body">
+            <div style="display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; font-size:0.85rem;">
+                <span>Compre com moedas ou adicione direto (ex.: drop de combate):</span>
+                <span class="total-badge">Moeda: <strong id="moedaModalCompra">0</strong></span>
+            </div>
+            <input type="text" id="filtroComprarItensInput" placeholder="Buscar item por nome ou descrição..." oninput="renderizarListaComprarItens()" style="margin-bottom: 8px;">
+            <div id="listaComprarItensBanco"></div>
+        </div>
+        <div class="modal-footer-actions">
+            <button type="button" onclick="fecharModalComprarItens()" style="margin-top: 0;">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE OUTRAS AÇÕES DO BANCO -->
+<div id="modalOutrasAcoes" class="modal" onclick="fecharModalSeBackdrop(event, 'modalOutrasAcoes')">
+    <div id="modalOutrasAcoesContent" class="modal-content draggable-modal">
+        <h3 id="modalOutrasAcoesHeader" class="modal-drag-header" title="Arraste para mover">
+            <span>Adicionar Outras Ações do Banco</span>
+            <span style="font-size:0.75rem; font-family:'Arial Narrow', Arial, sans-serif;">⋮⋮ arrastar</span>
+        </h3>
+        <div class="modal-scroll-body">
+            <p style="font-size: 0.85rem; margin-top: 0; margin-bottom: 8px;">Selecione qualquer ação existente no banco (exceto as ações básicas) para incluir na ficha:</p>
+            <input type="text" id="filtroOutrasAcoesInput" placeholder="Buscar por nome, origem ou tipo..." oninput="renderizarListaOutrasAcoes()" style="margin-bottom: 8px;">
+            <div id="listaOutrasAcoesBanco"></div>
+        </div>
+        <div class="modal-footer-actions">
+            <button type="button" onclick="fecharModalOutrasAcoes()" style="margin-top: 0;">Fechar</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODAL DE VARIÁVEIS (CHEATSHEET) -->
+<div id="modalAjuda" class="modal" onclick="fecharModalSeBackdrop(event, 'modalAjuda')">
+    <div class="modal-content">
+        <h3>Variáveis Disponíveis</h3>
+        <p style="font-size: 0.85rem; margin-bottom: 8px;">Clique em qualquer tag para inserir no campo de fórmula:</p>
+        <div id="listaTagsVar"></div>
+        <button type="button" onclick="fecharModalAjuda()" style="margin-top: 15px;">Fechar</button>
+    </div>
+</div>
+
+<!-- IMPORTAÇÃO DO BANCO DE DADOS EXTERNO -->
+<script src="database.js"></script>
+
+<!-- MOTOR DA FICHA -->
+<script>
+    let acoesManuais = [];
+    let acoesExtrasBanco = [];
+    let talentosManuais = [];
+    let acoesDispensadas = [];
+    let talentosDispensados = [];
+    let filtroAcaoAtual = 'Todas';
+    let fotoPersonagemBase64 = '';
+    let ultimoEstadoValido = null;
+
+    const CHAVES_ACOES_BASICAS = [
+        "movimentacao", "trocar_equipamento", "acrobacia", "utilizar_itens",
+        "posicionamento", "ataque_oportunidade", "briga", "empurrao", "agarrao"
+    ];
+
+    const TIPOS_DUAS_MAOS_CONHECIDOS = [
+        "arco_besta", "arma_de_fogo", "chicote", "bastao",
+        "bumerangue_shuriken", "cajado", "espada_longa", "lanca",
+        "machado_de_guerra", "martelo_pesado", "zarabatana", "foice"
+    ];
+
+    const TIPOS_ITEM_ESTOCAVEIS = ['consumiveis', 'consumivel', 'utilitarios', 'utilitario', 'espolios', 'espolio'];
+
+    let estadoEquipBonus = {
+        acessorioRef: '',
+        acessorioBonus: 0,
+        acessorioManualExtra: 0,
+        escudoFisBonus: 0,
+        escudoFisManualExtra: 0,
+        escudoMagBonus: 0,
+        escudoMagManualExtra: 0
+    };
+
+    const listaTestes = [
+        { id: 'forca', nome: 'Força', origem: 'Físico', attrRef: 'attrFisico' },
+        { id: 'vontade', nome: 'Vontade', origem: 'Físico', attrRef: 'attrFisico' },
+        { id: 'iniciativa', nome: 'Iniciativa', origem: 'Físico', attrRef: 'attrFisico' },
+        { id: 'sabedoria', nome: 'Sabedoria', origem: 'Mental', attrRef: 'attrMental' },
+        { id: 'conjuracao', nome: 'Conjuração', origem: 'Mental', attrRef: 'attrMental' },
+        { id: 'sobrevivencia', nome: 'Sobrevivência', origem: 'Mental', attrRef: 'attrMental' },
+        { id: 'persuasao', nome: 'Persuasão', origem: 'Social', attrRef: 'attrSocial' },
+        { id: 'intuicao', nome: 'Intuição', origem: 'Social', attrRef: 'attrSocial' },
+        { id: 'sorte', nome: 'Sorte', origem: 'Social', attrRef: 'attrSocial' },
+        { id: 'precisao', nome: 'Precisão', origem: 'Cognitivo', attrRef: 'attrCognitivo' },
+        { id: 'atletismo', nome: 'Atletismo', origem: 'Cognitivo', attrRef: 'attrCognitivo' },
+        { id: 'furtividade', nome: 'Furtividade', origem: 'Cognitivo', attrRef: 'attrCognitivo' }
+    ];
+
+    const variaveisValidas = [
+        "Fisico", "Mental", "Social", "Cognitivo",
+        "Forca", "Vontade", "Iniciativa", "Sabedoria", "Conjuracao", "Sobrevivencia",
+        "Persuasao", "Intuicao", "Sorte", "Precisao", "Atletismo", "Furtividade",
+        "Defesa Fisica", "Defesa Magica", "Malicia", "Esquiva",
+        "ModArma", "ModArmaMP", "ModArmaMS",
+        "Modificador Corpo Fisico", "Modificador Corpo Magico", "Modificador Acessorio",
+        "Peso Total", "Motivacao", "PV Atual", "PV Total", "PP Atual", "PP Total",
+        "Deslocamento", "Desmaios", "Moeda"
+    ];
+
+    function removerAcentos(str) {
+        return (str || '').normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase();
+    }
+
+    function ehEquipamentoDuasMaos(tipo) {
+        if (!tipo) return false;
+        const tipoNorm = removerAcentos(tipo).trim();
+        if (TIPOS_DUAS_MAOS_CONHECIDOS.includes(tipoNorm)) return true;
+
+        if (
+            tipoNorm.includes('duas maos') ||
+            tipoNorm.includes('2 maos') ||
+            tipoNorm.includes('two handed')
+        ) {
+            return true;
+        }
+
+        const selectEl = document.getElementById('eqMaoPrimariaTipo');
+        if (selectEl) {
+            const opt = Array.from(selectEl.options).find(o => o.value === tipo);
+            const textoOpt = removerAcentos(opt?.textContent || '');
+            if (
+                textoOpt.includes('duas maos') ||
+                textoOpt.includes('2 maos') ||
+                ((textoOpt.includes('cortante') || textoOpt.includes('perfurante') || textoOpt.includes('impacto')) &&
+                 (textoOpt.includes('duas') || textoOpt.includes('2')))
+            ) {
+                return true;
+            }
+        }
+
+        const eqDB = typeof databaseLocal !== 'undefined' ? databaseLocal?.tipos_equipamento?.[tipo] : null;
+        if (eqDB && typeof eqDB === 'object') {
+            const textoDB = removerAcentos(JSON.stringify(eqDB));
+            if (
+                textoDB.includes('duas maos') ||
+                textoDB.includes('2 maos') ||
+                textoDB.includes('duas_maos') ||
+                textoDB.includes('two_handed')
+            ) {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    function atualizarEstadoMaoSecundaria(maoPriTipo, limparQuandoBloquear = false) {
+        const bloquear = ehEquipamentoDuasMaos(maoPriTipo);
+        const nomeSec = document.getElementById('eqMaoSecundariaNome');
+        const tipoSec = document.getElementById('eqMaoSecundariaTipo');
+        const modSec = document.getElementById('eqMaoSecundariaMod');
+
+        if (bloquear) {
+            if (limparQuandoBloquear) {
+                limparDispensaDeMao(tipoSec.value, 'secundaria');
+                nomeSec.value = '';
+                tipoSec.value = '';
+                modSec.value = '';
+            }
+            nomeSec.disabled = true;
+            tipoSec.disabled = true;
+            modSec.disabled = true;
+        } else {
+            nomeSec.disabled = false;
+            tipoSec.disabled = false;
+            modSec.disabled = false;
+        }
+    }
+
+    function avaliarExpressaoSimples(texto) {
+        const limpo = String(texto || '').replace(/\s+/g, '');
+        if (!limpo) return 0;
+
+        if (!/^[+-]?\d+(?:[+-]\d+)*$/.test(limpo)) {
+            return null;
+        }
+
+        const tokens = limpo.match(/[+-]?\d+/g);
+        if (!tokens) return null;
+
+        return tokens.reduce((acc, numStr) => acc + parseInt(numStr, 10), 0);
+    }
+
+    function aplicarExpressaoRecurso(inputEl) {
+        if (!inputEl) return;
+        const bruto = inputEl.value.trim();
+
+        if (bruto === '') {
+            inputEl.value = '0';
+            inputEl.dataset.ultimoValor = '0';
+            recalcularTudo();
+            return;
+        }
+
+        const resultado = avaliarExpressaoSimples(bruto);
+        if (resultado === null) {
+            const fallback = parseInt(inputEl.dataset.ultimoValor || '0', 10) || 0;
+            inputEl.value = String(fallback);
+            recalcularTudo();
+            return;
+        }
+
+        inputEl.value = String(resultado);
+        inputEl.dataset.ultimoValor = String(resultado);
+        recalcularTudo();
+    }
+
+    function tratarEnterRecurso(event, inputEl) {
+        if (event.key === 'Enter') {
+            event.preventDefault();
+            aplicarExpressaoRecurso(inputEl);
+            inputEl.blur();
+        }
+    }
+
+    function ajustarRecursoRapido(inputId, delta) {
+        const inputEl = document.getElementById(inputId);
+        if (!inputEl) return;
+        const atual = avaliarExpressaoSimples(inputEl.value) ?? (parseInt(inputEl.dataset.ultimoValor || '0', 10) || 0);
+        const novoValor = atual + delta;
+        inputEl.value = String(novoValor);
+        inputEl.dataset.ultimoValor = String(novoValor);
+        recalcularTudo();
+    }
+
+    function itemEhEstocavel(tipoItem) {
+        const norm = removerAcentos(tipoItem || '').trim();
+        return TIPOS_ITEM_ESTOCAVEIS.includes(norm);
+    }
+
+    function parseNumOrEmpty(val) {
+        if (val === '' || val === null || val === undefined) return null;
+        const n = parseInt(val, 10);
+        return Number.isNaN(n) ? null : n;
+    }
+
+    function formatDisplayBonus(equipBonus, extraManual, temItemEquipado) {
+        if (!temItemEquipado) {
+            return extraManual === 0 ? '' : String(extraManual);
+        }
+        return String(equipBonus + extraManual);
+    }
+
+    function toggleCard(btn) {
+        let body = btn.closest('.card').querySelector('.card-body');
+        if (body.classList.contains('collapsed')) {
+            body.classList.remove('collapsed');
+            btn.innerText = '[ - ]';
+        } else {
+            body.classList.add('collapsed');
+            btn.innerText = '[ + ]';
+        }
+    }
+
+    function filtrarAcoesPorTipo(tipo, btn) {
+        filtroAcaoAtual = tipo;
+        document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        recalcularTudo();
+    }
+
+    function renderizarTestes() {
+        const tbody = document.getElementById('tabelaTestesBody');
+        tbody.innerHTML = '';
+        listaTestes.forEach(t => {
+            let tr = document.createElement('tr');
+            tr.innerHTML = `
+                <td>${t.nome} <br><small style="color:#333">(${t.origem})</small></td>
+                <td><strong id="total_${t.id}" style="font-size:1rem;">0</strong></td>
+                <td><span id="base_${t.id}">0</span></td>
+                <td><input type="number" id="peric_${t.id}" value="" placeholder="0" onchange="recalcularTudo()"></td>
+                <td><input type="number" id="rc_${t.id}" value="" placeholder="0" onchange="recalcularTudo()"></td>
+                <td><input type="number" id="equip_${t.id}" value="" placeholder="0" onchange="onEquipTesteChange('${t.id}')"></td>
+                <td><input type="number" id="temp_${t.id}" value="" placeholder="0" onchange="recalcularTudo()"></td>
+            `;
+            tbody.appendChild(tr);
+        });
+
+        const containerTags = document.getElementById('listaTagsVar');
+        containerTags.innerHTML = '';
+        variaveisValidas.forEach(v => {
+            let span = document.createElement('span');
+            span.className = 'tag-var';
+            span.innerText = v;
+            span.onclick = function() {
+                let inputFormula = document.getElementById('manFormula');
+                inputFormula.value += (inputFormula.value ? ' + ' : '') + v;
+                fecharModalAjuda();
+            };
+            containerTags.appendChild(span);
+        });
+    }
+
+    function onEquipTesteChange(testeId) {
+        const inputEquip = document.getElementById(`equip_${testeId}`);
+        if (!inputEquip) return;
+        const digitado = parseNumOrEmpty(inputEquip.value) ?? 0;
+
+        if (estadoEquipBonus.acessorioRef === testeId) {
+            const minPermitido = estadoEquipBonus.acessorioBonus;
+            if (digitado < minPermitido) {
+                estadoEquipBonus.acessorioManualExtra = 0;
+                inputEquip.value = String(minPermitido);
+            } else {
+                estadoEquipBonus.acessorioManualExtra = digitado - minPermitido;
+            }
+        }
+        recalcularTudo();
+    }
+
+    function onBonusDefFisicoChange() {
+        const input = document.getElementById('bonusDefFisica');
+        if (!input) return;
+        const digitado = parseNumOrEmpty(input.value) ?? 0;
+        const temEscudo = estadoEquipBonus.escudoFisBonus !== 0 ||
+            document.getElementById('eqMaoPrimariaTipo').value === 'escudo' ||
+            document.getElementById('eqMaoSecundariaTipo').value === 'escudo';
+
+        if (temEscudo) {
+            const minPermitido = estadoEquipBonus.escudoFisBonus;
+            if (digitado < minPermitido) {
+                estadoEquipBonus.escudoFisManualExtra = 0;
+                input.value = String(minPermitido);
+            } else {
+                estadoEquipBonus.escudoFisManualExtra = digitado - minPermitido;
+            }
+        }
+        recalcularTudo();
+    }
+
+    function onBonusDefMagicoChange() {
+        const input = document.getElementById('bonusDefMagica');
+        if (!input) return;
+        const digitado = parseNumOrEmpty(input.value) ?? 0;
+        const temEscudoMag = estadoEquipBonus.escudoMagBonus !== 0 ||
+            document.getElementById('eqMaoPrimariaTipo').value === 'escudo_do_conjurador' ||
+            document.getElementById('eqMaoSecundariaTipo').value === 'escudo_do_conjurador';
+
+        if (temEscudoMag) {
+            const minPermitido = estadoEquipBonus.escudoMagBonus;
+            if (digitado < minPermitido) {
+                estadoEquipBonus.escudoMagManualExtra = 0;
+                input.value = String(minPermitido);
+            } else {
+                estadoEquipBonus.escudoMagManualExtra = digitado - minPermitido;
+            }
+        }
+        recalcularTudo();
+    }
+
+    function abrirModalAjuda() { document.getElementById('modalAjuda').style.display = 'block'; }
+    function fecharModalAjuda() { document.getElementById('modalAjuda').style.display = 'none'; }
+
+    function fecharModalSeBackdrop(event, modalId) {
+        if (event.target && event.target.id === modalId) {
+            document.getElementById(modalId).style.display = 'none';
+        }
+    }
+
+    function resetarPosicaoModal(contentId) {
+        const content = document.getElementById(contentId);
+        if (!content) return;
+        content.style.left = '50%';
+        content.style.top = '8vh';
+        content.style.transform = 'translateX(-50%)';
+    }
+
+    function tornarModalArrastavel(headerId, contentId) {
+        const header = document.getElementById(headerId);
+        const content = document.getElementById(contentId);
+        if (!header || !content) return;
+
+        let arrastando = false;
+        let offsetX = 0;
+        let offsetY = 0;
+
+        header.addEventListener('pointerdown', (e) => {
+            arrastando = true;
+            const rect = content.getBoundingClientRect();
+            content.style.transform = 'none';
+            content.style.left = `${rect.left}px`;
+            content.style.top = `${rect.top}px`;
+            offsetX = e.clientX - rect.left;
+            offsetY = e.clientY - rect.top;
+            header.setPointerCapture(e.pointerId);
+        });
+
+        header.addEventListener('pointermove', (e) => {
+            if (!arrastando) return;
+            const rect = content.getBoundingClientRect();
+            const margem = 8;
+            const maxLeft = Math.max(margem, window.innerWidth - rect.width - margem);
+            const maxTop = Math.max(margem, window.innerHeight - rect.height - margem);
+            const nextLeft = Math.min(Math.max(margem, e.clientX - offsetX), maxLeft);
+            const nextTop = Math.min(Math.max(margem, e.clientY - offsetY), maxTop);
+            content.style.left = `${nextLeft}px`;
+            content.style.top = `${nextTop}px`;
+        });
+
+        const encerrarArrasto = (e) => {
+            if (!arrastando) return;
+            arrastando = false;
+            if (e && header.hasPointerCapture(e.pointerId)) {
+                header.releasePointerCapture(e.pointerId);
+            }
+        };
+
+        header.addEventListener('pointerup', encerrarArrasto);
+        header.addEventListener('pointercancel', encerrarArrasto);
+    }
+
+    function inicializarArrastoModal() {
+        tornarModalArrastavel('modalOutrasAcoesHeader', 'modalOutrasAcoesContent');
+        tornarModalArrastavel('modalComprarItensHeader', 'modalComprarItensContent');
+    }
+
+    function atualizarMoedaNoModalCompra() {
+        const el = document.getElementById('moedaModalCompra');
+        if (el) {
+            el.innerText = parseInt(document.getElementById('valMoeda').value, 10) || 0;
+        }
+    }
+
+    function abrirModalComprarItens() {
+        resetarPosicaoModal('modalComprarItensContent');
+        document.getElementById('filtroComprarItensInput').value = '';
+        atualizarMoedaNoModalCompra();
+        renderizarListaComprarItens();
+        document.getElementById('modalComprarItens').style.display = 'block';
+    }
+
+    function fecharModalComprarItens() {
+        document.getElementById('modalComprarItens').style.display = 'none';
+    }
+
+    function comprarItemDoBanco(idItem) {
+        if (!idItem || !databaseLocal?.itens?.[idItem]) return;
+        const item = databaseLocal.itens[idItem];
+        const preco = parseInt(item.preco, 10) || 0;
+        const inputMoeda = document.getElementById('valMoeda');
+        const moedaAtual = parseInt(inputMoeda.value, 10) || 0;
+
+        if (moedaAtual < preco) {
+            alert(`Moeda insuficiente! "${item.nome}" custa ${preco} e você possui ${moedaAtual}.`);
+            return;
+        }
+
+        inputMoeda.value = String(moedaAtual - preco);
+        adicionarItem(item.nome, 1, item.tipo || '');
+        atualizarMoedaNoModalCompra();
+        renderizarListaComprarItens();
+    }
+
+    function adicionarItemDoBancoSemCusto(idItem) {
+        if (!idItem || !databaseLocal?.itens?.[idItem]) return;
+        const item = databaseLocal.itens[idItem];
+        adicionarItem(item.nome, 1, item.tipo || '');
+        atualizarMoedaNoModalCompra();
+    }
+
+    function renderizarListaComprarItens() {
+        const container = document.getElementById('listaComprarItensBanco');
+        container.innerHTML = '';
+        atualizarMoedaNoModalCompra();
+
+        if (typeof databaseLocal === 'undefined' || !databaseLocal.itens) {
+            container.innerHTML = `<div style="font-size:0.85rem; color:#666;">Banco de itens não carregado no database.js.</div>`;
+            return;
+        }
+
+        const termoBusca = removerAcentos(document.getElementById('filtroComprarItensInput')?.value || '').trim();
+        const moedaAtual = parseInt(document.getElementById('valMoeda').value, 10) || 0;
+
+        const itensLista = Object.entries(databaseLocal.itens)
+            .filter(([id, item]) => {
+                if (!item || !item.nome) return false;
+                if (!termoBusca) return true;
+                return removerAcentos(item.nome).includes(termoBusca) ||
+                       removerAcentos(item.tipo || '').includes(termoBusca) ||
+                       removerAcentos(item.descricao || '').includes(termoBusca) ||
+                       removerAcentos(id).includes(termoBusca);
+            })
+            .sort((a, b) => (a[1]?.nome || '').localeCompare(b[1]?.nome || '', 'pt-BR'));
+
+        if (itensLista.length === 0) {
+            container.innerHTML = `<div style="font-size:0.85rem; color:#666; padding:8px;">Nenhum item encontrado no banco.</div>`;
+            return;
+        }
+
+        itensLista.forEach(([id, item]) => {
+            const preco = parseInt(item.preco, 10) || 0;
+            const podeComprar = moedaAtual >= preco;
+            const infoTipo = item.tipo ? ` | Tipo: ${item.tipo}` : '';
+            const div = document.createElement('div');
+            div.className = 'banco-acao-item';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div>
+                        <strong style="font-size:0.95rem;">${item.nome}</strong>
+                        <div style="font-size:0.78rem; color:#333;">Preço: <strong>${preco}</strong> moedas${infoTipo}</div>
+                    </div>
+                    <div style="display:flex; gap:5px; flex-shrink:0;">
+                        <button type="button" class="btn-small btn-sell" style="margin:0; ${!podeComprar ? 'opacity:0.6;' : ''}" onclick="comprarItemDoBanco('${id}')">
+                            Comprar (${preco})
+                        </button>
+                        <button type="button" class="btn-small" style="margin:0;" onclick="adicionarItemDoBancoSemCusto('${id}')">
+                            Adicionar
+                        </button>
+                    </div>
+                </div>
+                <div style="font-size:0.8rem; color:#444; margin-top:4px;">${item.descricao || ''}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function venderItem(botao) {
+        const tr = botao.closest('tr');
+        if (!tr) return;
+
+        const nomeItem = tr.querySelector('.item-nome')?.value?.trim() || 'Item';
+        const inputQtd = tr.querySelector('.item-qtd');
+        const qtdAtual = Math.max(1, parseInt(inputQtd?.value, 10) || 1);
+
+        const respostaQtd = prompt(
+            `Quantas unidades de "${nomeItem}" deseja vender? (Disponível: ${qtdAtual})`,
+            '1'
+        );
+        if (respostaQtd === null) return;
+
+        const qtdVenda = parseInt(respostaQtd.trim(), 10);
+        if (Number.isNaN(qtdVenda) || qtdVenda < 1 || qtdVenda > qtdAtual) {
+            alert(`Quantidade inválida! Digite um número inteiro entre 1 e ${qtdAtual}.`);
+            return;
+        }
+
+        const respostaValor = prompt(
+            `Informe o valor total da venda de ${qtdVenda}x "${nomeItem}":`,
+            '0'
+        );
+        if (respostaValor === null) return;
+
+        const valorVenda = parseInt(respostaValor.replace(',', '.').trim(), 10);
+        if (Number.isNaN(valorVenda) || valorVenda < 0) {
+            alert('Por favor, insira um valor numérico válido (0 ou maior).');
+            return;
+        }
+
+        const inputMoeda = document.getElementById('valMoeda');
+        const moedaAtual = parseInt(inputMoeda.value, 10) || 0;
+        inputMoeda.value = String(moedaAtual + valorVenda);
+
+        const qtdRestante = qtdAtual - qtdVenda;
+        if (qtdRestante > 0) {
+            inputQtd.value = String(qtdRestante);
+        } else {
+            tr.remove();
+        }
+
+        recalcularTudo();
+    }
+
+    function abrirModalOutrasAcoes() {
+        resetarPosicaoModal('modalOutrasAcoesContent');
+        document.getElementById('filtroOutrasAcoesInput').value = '';
+        renderizarListaOutrasAcoes();
+        document.getElementById('modalOutrasAcoes').style.display = 'block';
+    }
+
+    function fecharModalOutrasAcoes() {
+        document.getElementById('modalOutrasAcoes').style.display = 'none';
+    }
+
+    function adicionarAcaoDoBanco(idAcao) {
+        if (!idAcao || !databaseLocal?.acoes?.[idAcao]) return;
+        if (CHAVES_ACOES_BASICAS.includes(idAcao)) return;
+        if (!acoesExtrasBanco.includes(idAcao)) {
+            acoesExtrasBanco.push(idAcao);
+        }
+        acoesDispensadas = acoesDispensadas.filter(entry => entry !== idAcao);
+        renderizarListaOutrasAcoes();
+        recalcularTudo();
+    }
+
+    function removerAcaoExtraBanco(idAcao) {
+        acoesExtrasBanco = acoesExtrasBanco.filter(id => id !== idAcao);
+        recalcularTudo();
+    }
+
+    function renderizarListaOutrasAcoes() {
+        const container = document.getElementById('listaOutrasAcoesBanco');
+        container.innerHTML = '';
+
+        if (typeof databaseLocal === 'undefined' || !databaseLocal.acoes) {
+            container.innerHTML = `<div style="font-size:0.85rem; color:#666;">Banco de ações não carregado.</div>`;
+            return;
+        }
+
+        const termoBusca = removerAcentos(document.getElementById('filtroOutrasAcoesInput')?.value || '').trim();
+
+        const candidatas = Object.entries(databaseLocal.acoes)
+            .filter(([id, acao]) => {
+                if (!acao || !acao.nome) return false;
+                if (CHAVES_ACOES_BASICAS.includes(id)) return false;
+                if (!termoBusca) return true;
+                return removerAcentos(acao.nome).includes(termoBusca) ||
+                       removerAcentos(acao.origem || '').includes(termoBusca) ||
+                       removerAcentos(acao.tipo || '').includes(termoBusca) ||
+                       removerAcentos(acao.natureza || '').includes(termoBusca) ||
+                       removerAcentos(id).includes(termoBusca);
+            })
+            .sort((a, b) => (a[1]?.nome || '').localeCompare(b[1]?.nome || '', 'pt-BR'));
+
+        if (candidatas.length === 0) {
+            container.innerHTML = `<div style="font-size:0.85rem; color:#666; padding:8px;">Nenhuma ação encontrada no banco.</div>`;
+            return;
+        }
+
+        candidatas.forEach(([id, acao]) => {
+            const jaAdicionada = acoesExtrasBanco.includes(id);
+            const div = document.createElement('div');
+            div.className = 'banco-acao-item';
+            div.innerHTML = `
+                <div style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                    <div>
+                        <strong style="font-size:0.95rem;">${acao.nome}</strong>
+                        <div style="font-size:0.78rem; color:#333;">Origem: ${acao.origem || 'Banco'} | Tipo: ${acao.tipo || '-'} | Gasto: ${acao.gasto || '0'}</div>
+                    </div>
+                    <button type="button" class="btn-small" style="margin:0; flex-shrink:0;" ${jaAdicionada ? 'disabled style="margin:0; opacity:0.6; cursor:default;"' : ''} onclick="adicionarAcaoDoBanco('${id}')">
+                        ${jaAdicionada ? 'Adicionada' : 'Adicionar'}
+                    </button>
+                </div>
+                <div style="font-size:0.8rem; color:#444; margin-top:4px;">${acao.descricao || ''}</div>
+            `;
+            container.appendChild(div);
+        });
+    }
+
+    function processarFotoPersonagem(event) {
+        let file = event.target.files[0];
+        if (!file) return;
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            fotoPersonagemBase64 = e.target.result;
+            let preview = document.getElementById('avatarPreview');
+            preview.src = fotoPersonagemBase64;
+            preview.innerText = '';
+        };
+        reader.readAsDataURL(file);
+    }
+
+    function removerFotoPersonagem() {
+        fotoPersonagemBase64 = '';
+        let preview = document.getElementById('avatarPreview');
+        preview.src = '';
+        preview.innerText = 'Sem foto';
+        document.getElementById('inputFileFoto').value = '';
+    }
+
+    function confirmarLimparFicha() {
+        if (confirm("Dados atuais serão apagados, deseja continuar?")) {
+            localStorage.removeItem('rpg_homebrew_ficha');
+            
+            document.getElementById('nome').value = '';
+            document.getElementById('selectRaca').value = '';
+            document.getElementById('idade').value = '';
+            document.getElementById('identidade').value = '';
+            document.getElementById('aparencia').value = '';
+            document.getElementById('caracteristicas').value = '';
+            document.getElementById('expTotal').value = 2000;
+            
+            document.getElementById('attrFisico').value = '';
+            document.getElementById('attrMental').value = '';
+            document.getElementById('attrSocial').value = '';
+            document.getElementById('attrCognitivo').value = '';
+
+            listaTestes.forEach(t => {
+                document.getElementById(`peric_${t.id}`).value = '';
+                document.getElementById(`rc_${t.id}`).value = '';
+                document.getElementById(`equip_${t.id}`).value = '';
+                document.getElementById(`temp_${t.id}`).value = '';
+            });
+
+            document.getElementById('bonusDefFisica').value = '';
+            document.getElementById('bonusDefMagica').value = '';
+            document.getElementById('bonusMalicia').value = '';
+            document.getElementById('bonusEsquiva').value = '';
+
+            document.getElementById('pvAdicional').value = 0;
+            document.getElementById('ppAdicional').value = 0;
+            document.getElementById('valPVAtual').value = '0';
+            document.getElementById('valPVAtual').dataset.ultimoValor = '0';
+            document.getElementById('valPPAtual').value = '0';
+            document.getElementById('valPPAtual').dataset.ultimoValor = '0';
+            document.getElementById('valDesmaios').value = 0;
+            document.getElementById('valMotivacao').value = 0;
+            document.getElementById('valMoeda').value = 0;
+
+            document.getElementById('eqMaoPrimariaNome').value = '';
+            document.getElementById('eqMaoPrimariaTipo').value = '';
+            document.getElementById('eqMaoPrimariaMod').value = '';
+            document.getElementById('eqMaoSecundariaNome').value = '';
+            document.getElementById('eqMaoSecundariaTipo').value = '';
+            document.getElementById('eqMaoSecundariaMod').value = '';
+            atualizarEstadoMaoSecundaria('', false);
+
+            document.getElementById('eqCorpoNome').value = '';
+            document.getElementById('eqCorpoModFis').value = '';
+            document.getElementById('eqCorpoModMag').value = '';
+            document.getElementById('eqAcessorioNome').value = '';
+            document.getElementById('eqAcessorioTesteRef').value = '';
+            document.getElementById('eqAcessorioMod').value = '';
+
+            document.getElementById('tabelaClassesBody').innerHTML = '';
+            document.getElementById('tabelaItensBody').innerHTML = '';
+
+            acoesManuais = [];
+            acoesExtrasBanco = [];
+            talentosManuais = [];
+            acoesDispensadas = [];
+            talentosDispensados = [];
+
+            estadoEquipBonus = {
+                acessorioRef: '',
+                acessorioBonus: 0,
+                acessorioManualExtra: 0,
+                escudoFisBonus: 0,
+                escudoFisManualExtra: 0,
+                escudoMagBonus: 0,
+                escudoMagManualExtra: 0
+            };
+
+            removerFotoPersonagem();
+            ultimoEstadoValido = montarObjetoFicha();
+            recalcularTudo();
+        }
+    }
+
+    function adicionarClasse(nome = null, nivel = null) {
+        let clsNome = nome || document.getElementById('selectNovaClasse').value;
+        let clsNivel = nivel || parseInt(document.getElementById('inputNovoNivel').value) || 1;
+
+        for (let i = 1; i <= clsNivel; i++) {
+            let key = clsNome + '_' + i;
+            if (typeof databaseLocal !== 'undefined' && databaseLocal.classes && databaseLocal.classes[key]) {
+                (databaseLocal.classes[key].acoes_classe || []).forEach(idAcao => {
+                    acoesDispensadas = acoesDispensadas.filter(id => id !== idAcao);
+                });
+                (databaseLocal.classes[key].talentos_classe || []).forEach(idTalento => {
+                    talentosDispensados = talentosDispensados.filter(id => id !== idTalento);
+                });
+            }
+        }
+
+        const tbody = document.getElementById('tabelaClassesBody');
+        let tr = document.createElement('tr');
+        tr.className = 'linha-classe';
+        tr.innerHTML = `
+            <td><strong class="cls-nome">${clsNome}</strong></td>
+            <td><input type="number" class="cls-nivel" value="${clsNivel}" min="1" max="5" onchange="recalcularTudo()"></td>
+            <td><button type="button" onclick="removerClasse(this)" class="btn-small btn-danger" style="margin:0;">X</button></td>
+        `;
+        tbody.appendChild(tr);
+        recalcularTudo();
+    }
+
+    function removerClasse(btn) {
+        btn.closest('tr').remove();
+        recalcularTudo();
+    }
+
+    function obterAcoesDeEquipamento(tipo) {
+        if (!tipo || typeof databaseLocal === 'undefined' || !databaseLocal.tipos_equipamento || !databaseLocal.tipos_equipamento[tipo]) {
+            return [];
+        }
+        const eq = databaseLocal.tipos_equipamento[tipo];
+        return eq.acoes_arma || eq.acoes_concedidas || [];
+    }
+
+    function classificarMaoAcao(idAcao, acaoObj) {
+        const idNorm = (idAcao || '').toLowerCase();
+        const nomeNorm = removerAcentos(acaoObj?.nome || '');
+
+        const ehSecundaria = idNorm.endsWith('_ms') || nomeNorm.includes('(mao secundaria)');
+        const ehPrincipal = idNorm.endsWith('_mp') || nomeNorm.includes('(mao principal)');
+
+        if (ehSecundaria) return 'secundaria';
+        if (ehPrincipal) return 'principal';
+        return 'neutra';
+    }
+
+    function nomeJaIndicaMao(nomeAcao) {
+        const nomeNorm = removerAcentos(nomeAcao || '');
+        return nomeNorm.includes('(mao principal)') || nomeNorm.includes('(mao secundaria)');
+    }
+
+    function buildDispensaKey(idAcao, maoInstancia = null) {
+        return maoInstancia ? `${maoInstancia}:${idAcao}` : idAcao;
+    }
+
+    function isAcaoDispensada(idAcao, maoInstancia = null) {
+        if (maoInstancia) {
+            return acoesDispensadas.includes(`${maoInstancia}:${idAcao}`) || acoesDispensadas.includes(idAcao);
+        }
+        return acoesDispensadas.includes(idAcao);
+    }
+
+    function limparDispensaDeMao(tipo, maoInstancia) {
+        obterAcoesDeEquipamento(tipo).forEach(idAcao => {
+            acoesDispensadas = acoesDispensadas.filter(entry => entry !== idAcao && entry !== `${maoInstancia}:${idAcao}`);
+        });
+    }
+
+    function onMaoPrimariaChange() {
+        let tipo = document.getElementById('eqMaoPrimariaTipo').value;
+        limparDispensaDeMao(tipo, 'principal');
+        atualizarEstadoMaoSecundaria(tipo, true);
+        recalcularTudo();
+    }
+
+    function onMaoSecundariaChange() {
+        let tipo = document.getElementById('eqMaoSecundariaTipo').value;
+        limparDispensaDeMao(tipo, 'secundaria');
+        recalcularTudo();
+    }
+
+    function adicionarItem(nome = '', qtd = 1, tipo = '') {
+        const qtdNum = Math.max(1, parseInt(qtd, 10) || 1);
+        const nomeLimpo = (nome || '').trim();
+        const tbody = document.getElementById('tabelaItensBody');
+
+        if (nomeLimpo && itemEhEstocavel(tipo)) {
+            const linhas = Array.from(tbody.querySelectorAll('tr'));
+            const linhaExistente = linhas.find(tr => {
+                const nomeLinha = removerAcentos(tr.querySelector('.item-nome')?.value || '').trim();
+                return nomeLinha === removerAcentos(nomeLimpo);
+            });
+
+            if (linhaExistente) {
+                const inputQtd = linhaExistente.querySelector('.item-qtd');
+                const qtdAtual = parseInt(inputQtd.value, 10) || 0;
+                inputQtd.value = String(qtdAtual + qtdNum);
+                recalcularTudo();
+                return;
+            }
+        }
+
+        let tr = document.createElement('tr');
+        tr.dataset.tipoItem = tipo || '';
+        tr.innerHTML = `
+            <td><input type="text" class="item-nome" value="${nome}" placeholder="Nome do item..."></td>
+            <td><input type="number" class="item-qtd" value="${qtdNum}" min="1" onchange="recalcularTudo()"></td>
+            <td>
+                <div style="display:flex; gap:3px; justify-content:center;">
+                    <button type="button" onclick="venderItem(this)" class="btn-small btn-sell" style="margin:0; padding:2px 5px;" title="Vender item">$</button>
+                    <button type="button" onclick="removerItem(this)" class="btn-small btn-danger" style="margin:0; padding:2px 6px;" title="Remover item">X</button>
+                </div>
+            </td>
+        `;
+        tbody.appendChild(tr);
+        recalcularTudo();
+    }
+
+    function removerItem(botao) {
+        botao.closest('tr').remove();
+        recalcularTudo();
+    }
+
+    function formulaUsaModArma(formula) {
+        const exprNorm = removerAcentos(formula || '');
+        return /\bmodarma\b/.test(exprNorm);
+    }
+
+    function adicionarAcaoManual() {
+        const origemSelecionada = document.getElementById('manOrigem').value;
+        const formulaDigitada = document.getElementById('manFormula').value || 'Forca + 1';
+
+        if (formulaUsaModArma(formulaDigitada)) {
+            const maoValida = origemSelecionada === 'Arma - Mão Principal' || origemSelecionada === 'Arma - Mão Secundária';
+            if (!maoValida) {
+                alert('A fórmula utiliza ModArma: selecione "Arma - Mão Principal" ou "Arma - Mão Secundária" no campo Origem.');
+                document.getElementById('manOrigem').focus();
+                return;
+            }
+        }
+
+        let acao = {
+            id: 'manual_' + Date.now(),
+            nome: document.getElementById('manNome').value || 'Ação sem nome',
+            tipo: document.getElementById('manTipo').value,
+            origem: origemSelecionada,
+            natureza: document.getElementById('manNatureza').value || 'Física',
+            defesa: document.getElementById('manDefesa').value || 'Defesa Física',
+            teste: document.getElementById('manTeste').value || 'Força',
+            ade: document.getElementById('manAde').value || 'Alvo Único',
+            gasto: document.getElementById('manGasto').value || '0',
+            formula: formulaDigitada,
+            critico: document.getElementById('manCritico').value || 'Nenhum',
+            descricao: document.getElementById('manDescricao').value || 'Sem descrição'
+        };
+
+        acoesManuais.push(acao);
+        
+        document.getElementById('manNome').value = '';
+        document.getElementById('manOrigem').value = 'Básico';
+        document.getElementById('manNatureza').value = '';
+        document.getElementById('manDefesa').value = '';
+        document.getElementById('manTeste').value = '';
+        document.getElementById('manAde').value = '';
+        document.getElementById('manGasto').value = '';
+        document.getElementById('manFormula').value = '';
+        document.getElementById('manCritico').value = '';
+        document.getElementById('manDescricao').value = '';
+
+        recalcularTudo();
+    }
+
+    function removerAcaoManual(id) {
+        acoesManuais = acoesManuais.filter(a => a.id !== id);
+        recalcularTudo();
+    }
+
+    function adicionarTalentoManual() {
+        let talento = {
+            id: 'talento_manual_' + Date.now(),
+            nome: document.getElementById('talentoManNome').value || 'Talento sem nome',
+            origem: document.getElementById('talentoManOrigem').value || 'Personalizado',
+            descricao: document.getElementById('talentoManDescricao').value || 'Sem descrição'
+        };
+
+        talentosManuais.push(talento);
+
+        document.getElementById('talentoManNome').value = '';
+        document.getElementById('talentoManOrigem').value = '';
+        document.getElementById('talentoManDescricao').value = '';
+
+        recalcularTudo();
+    }
+
+    function removerTalentoManual(id) {
+        talentosManuais = talentosManuais.filter(t => t.id !== id);
+        recalcularTudo();
+    }
+
+    function dispensarAcaoAutomatica(dispensaKey) {
+        if (!acoesDispensadas.includes(dispensaKey)) {
+            acoesDispensadas.push(dispensaKey);
+        }
+        recalcularTudo();
+    }
+
+    function dispensarTalento(idTalento) {
+        if (!talentosDispensados.includes(idTalento)) {
+            talentosDispensados.push(idTalento);
+        }
+        recalcularTudo();
+    }
+
+    function calcularTotalAcao(formula, modArmaContexto = 0) {
+        if (!formula || formula === 'N/A') return 'N/A';
+
+        let fisico = parseInt(document.getElementById('attrFisico').value) || 0;
+        let mental = parseInt(document.getElementById('attrMental').value) || 0;
+        let social = parseInt(document.getElementById('attrSocial').value) || 0;
+        let cognitivo = parseInt(document.getElementById('attrCognitivo').value) || 0;
+
+        let getTestVal = (id) => parseInt(document.getElementById(`total_${id}`)?.innerText) || 0;
+        let forca = getTestVal('forca');
+        let vontade = getTestVal('vontade');
+        let iniciativa = getTestVal('iniciativa');
+        let sabedoria = getTestVal('sabedoria');
+        let conjuracao = getTestVal('conjuracao');
+        let sobrevivencia = getTestVal('sobrevivencia');
+        let persuasao = getTestVal('persuasao');
+        let intuicao = getTestVal('intuicao');
+        let sorte = getTestVal('sorte');
+        let precisao = getTestVal('precisao');
+        let atletismo = getTestVal('atletismo');
+        let furtividade = getTestVal('furtividade');
+
+        let defFisica = parseInt(document.getElementById('totDefFisica').innerText) || 0;
+        let defMagica = parseInt(document.getElementById('totDefMagica').innerText) || 0;
+        let malicia = parseInt(document.getElementById('totMalicia').innerText) || 0;
+        let esquiva = parseInt(document.getElementById('totEsquiva').innerText) || 0;
+
+        let modArmaMP = parseInt(document.getElementById('eqMaoPrimariaMod').value) || 0;
+        let modArmaMS = parseInt(document.getElementById('eqMaoSecundariaMod').value) || 0;
+        let modArma = parseInt(modArmaContexto) || 0;
+        let modCorpoFis = parseInt(document.getElementById('eqCorpoModFis').value) || 0;
+        let modCorpoMag = parseInt(document.getElementById('eqCorpoModMag').value) || 0;
+        let modAcessorio = parseInt(document.getElementById('eqAcessorioMod').value) || 0;
+
+        let pesoTotal = parseInt(document.getElementById('cargaPesoTotal').innerText) || 0;
+        let pvAtualRaw = document.getElementById('valPVAtual').value;
+        let ppAtualRaw = document.getElementById('valPPAtual').value;
+        let pvAtual = avaliarExpressaoSimples(pvAtualRaw) ?? (parseInt(pvAtualRaw, 10) || 0);
+        let pvTotal = parseInt(document.getElementById('valPVTotal').innerText) || 0;
+        let ppAtual = avaliarExpressaoSimples(ppAtualRaw) ?? (parseInt(ppAtualRaw, 10) || 0);
+        let ppTotal = parseInt(document.getElementById('valPPTotal').innerText) || 0;
+        let deslocamento = parseInt(document.getElementById('valDeslocamento').innerText) || 0;
+        let desmaios = parseInt(document.getElementById('valDesmaios').value) || 0;
+        let moeda = parseInt(document.getElementById('valMoeda').value) || 0;
+        let motivacao = parseInt(document.getElementById('valMotivacao').value) || 0;
+
+        let expr = removerAcentos(formula);
+
+        const mapSubs = {
+            'fisico': fisico, 'mental': mental, 'social': social, 'cognitivo': cognitivo,
+            'forca': forca, 'vontade': vontade, 'iniciativa': iniciativa, 'sabedoria': sabedoria,
+            'conjuracao': conjuracao, 'sobrevivencia': sobrevivencia, 'persuasao': persuasao,
+            'intuicao': intuicao, 'sorte': sorte, 'precisao': precisao, 'atletismo': atletismo,
+            'furtividade': furtividade, 'defesa fisica': defFisica, 'defesa magica': defMagica,
+            'malicia': malicia, 'esquiva': esquiva,
+            'modarmamp': modArmaMP,
+            'modarmams': modArmaMS,
+            'modarma': modArma,
+            'modificador corpo fisico': modCorpoFis,
+            'modificador corpo magico': modCorpoMag,
+            'modificador acessorio': modAcessorio,
+            'peso total': pesoTotal, 'motivacao': motivacao, 'pv atual': pvAtual, 'pv total': pvTotal,
+            'pp atual': ppAtual, 'pp total': ppTotal, 'deslocamento': deslocamento, 'desmaios': desmaios, 'moeda': moeda
+        };
+
+        let chavesOrdenadas = Object.keys(mapSubs).sort((a, b) => b.length - a.length);
+        chavesOrdenadas.forEach(key => {
+            let regex = new RegExp('\\b' + removerAcentos(key) + '\\b', 'g');
+            expr = expr.replace(regex, mapSubs[key]);
+        });
+
+        try {
+            let resultado = eval(expr);
+            return isNaN(resultado) ? formula : Math.floor(resultado);
+        } catch (e) {
+            return formula;
+        }
+    }
+
+    function sincronizarAcessorioNosTestes() {
+        const novoRef = document.getElementById('eqAcessorioTesteRef').value || '';
+        const novoBonus = novoRef ? (parseInt(document.getElementById('eqAcessorioMod').value, 10) || 0) : 0;
+
+        if (estadoEquipBonus.acessorioRef && estadoEquipBonus.acessorioRef !== novoRef) {
+            const inputAntigo = document.getElementById(`equip_${estadoEquipBonus.acessorioRef}`);
+            if (inputAntigo) {
+                const valorAtualAntigo = parseNumOrEmpty(inputAntigo.value) ?? (estadoEquipBonus.acessorioBonus + estadoEquipBonus.acessorioManualExtra);
+                const restante = valorAtualAntigo - estadoEquipBonus.acessorioBonus;
+                inputAntigo.value = restante !== 0 ? String(restante) : '';
+            }
+            estadoEquipBonus.acessorioManualExtra = 0;
+        }
+
+        if (!novoRef) {
+            estadoEquipBonus.acessorioRef = '';
+            estadoEquipBonus.acessorioBonus = 0;
+            estadoEquipBonus.acessorioManualExtra = 0;
+            return;
+        }
+
+        const inputNovo = document.getElementById(`equip_${novoRef}`);
+        if (!inputNovo) return;
+
+        if (estadoEquipBonus.acessorioRef !== novoRef) {
+            const atualNoInput = parseNumOrEmpty(inputNovo.value);
+            if (atualNoInput === null) {
+                estadoEquipBonus.acessorioManualExtra = 0;
+            } else {
+                estadoEquipBonus.acessorioManualExtra = Math.max(0, atualNoInput - novoBonus);
+            }
+            estadoEquipBonus.acessorioRef = novoRef;
+        }
+
+        estadoEquipBonus.acessorioBonus = novoBonus;
+        inputNovo.value = formatDisplayBonus(novoBonus, estadoEquipBonus.acessorioManualExtra, true);
+    }
+
+    function sincronizarEscudosNasDefesas(maoPriTipo, maoSecTipo, modMaoPri, modMaoSec) {
+        const inputFis = document.getElementById('bonusDefFisica');
+        const inputMag = document.getElementById('bonusDefMagica');
+
+        const temEscudoFis = maoPriTipo === 'escudo' || maoSecTipo === 'escudo';
+        const novoBonusFis = (maoPriTipo === 'escudo' ? modMaoPri : 0) + (maoSecTipo === 'escudo' ? modMaoSec : 0);
+
+        if (temEscudoFis) {
+            if (estadoEquipBonus.escudoFisBonus === 0 && estadoEquipBonus.escudoFisManualExtra === 0) {
+                const atualNoCampo = parseNumOrEmpty(inputFis.value);
+                if (atualNoCampo !== null) {
+                    estadoEquipBonus.escudoFisManualExtra = Math.max(0, atualNoCampo - novoBonusFis);
+                }
+            }
+            estadoEquipBonus.escudoFisBonus = novoBonusFis;
+            inputFis.value = formatDisplayBonus(novoBonusFis, estadoEquipBonus.escudoFisManualExtra, true);
+        } else {
+            if (estadoEquipBonus.escudoFisBonus !== 0 || estadoEquipBonus.escudoFisManualExtra !== 0) {
+                const atualNoCampo = parseNumOrEmpty(inputFis.value) ?? (estadoEquipBonus.escudoFisBonus + estadoEquipBonus.escudoFisManualExtra);
+                const restante = atualNoCampo - estadoEquipBonus.escudoFisBonus;
+                inputFis.value = restante !== 0 ? String(restante) : '';
+            }
+            estadoEquipBonus.escudoFisBonus = 0;
+            estadoEquipBonus.escudoFisManualExtra = 0;
+        }
+
+        const temEscudoMag = maoPriTipo === 'escudo_do_conjurador' || maoSecTipo === 'escudo_do_conjurador';
+        const novoBonusMag = (maoPriTipo === 'escudo_do_conjurador' ? modMaoPri : 0) + (maoSecTipo === 'escudo_do_conjurador' ? modMaoSec : 0);
+
+        if (temEscudoMag) {
+            if (estadoEquipBonus.escudoMagBonus === 0 && estadoEquipBonus.escudoMagManualExtra === 0) {
+                const atualNoCampo = parseNumOrEmpty(inputMag.value);
+                if (atualNoCampo !== null) {
+                    estadoEquipBonus.escudoMagManualExtra = Math.max(0, atualNoCampo - novoBonusMag);
+                }
+            }
+            estadoEquipBonus.escudoMagBonus = novoBonusMag;
+            inputMag.value = formatDisplayBonus(novoBonusMag, estadoEquipBonus.escudoMagManualExtra, true);
+        } else {
+            if (estadoEquipBonus.escudoMagBonus !== 0 || estadoEquipBonus.escudoMagManualExtra !== 0) {
+                const atualNoCampo = parseNumOrEmpty(inputMag.value) ?? (estadoEquipBonus.escudoMagBonus + estadoEquipBonus.escudoMagManualExtra);
+                const restante = atualNoCampo - estadoEquipBonus.escudoMagBonus;
+                inputMag.value = restante !== 0 ? String(restante) : '';
+            }
+            estadoEquipBonus.escudoMagBonus = 0;
+            estadoEquipBonus.escudoMagManualExtra = 0;
+        }
+    }
+
+    function recalcularTudo() {
+        let fisico = parseInt(document.getElementById('attrFisico').value) || 0;
+        let mental = parseInt(document.getElementById('attrMental').value) || 0;
+        let social = parseInt(document.getElementById('attrSocial').value) || 0;
+        let cognitivo = parseInt(document.getElementById('attrCognitivo').value) || 0;
+        let expTotal = parseInt(document.getElementById('expTotal').value) || 0;
+
+        let totalNiveisClasse = 0;
+        let acoesDaClasse = [];
+        let talentosDaClasse = [];
+
+        document.querySelectorAll('#tabelaClassesBody tr').forEach(tr => {
+            let nomeCls = tr.querySelector('.cls-nome').innerText;
+            let nvCls = parseInt(tr.querySelector('.cls-nivel').value) || 1;
+            totalNiveisClasse += nvCls;
+
+            for (let i = 1; i <= nvCls; i++) {
+                let key = nomeCls + '_' + i;
+                if (typeof databaseLocal !== 'undefined' && databaseLocal.classes && databaseLocal.classes[key]) {
+                    acoesDaClasse.push(...(databaseLocal.classes[key].acoes_classe || []));
+                    talentosDaClasse.push(...(databaseLocal.classes[key].talentos_classe || []));
+                }
+            }
+        });
+
+        let totalPontosAtributos = fisico + mental + social + cognitivo;
+        let xpGastaAtributos = totalPontosAtributos * 200;
+        let xpGastaClasses = totalNiveisClasse * 450;
+        let expRestante = expTotal - (xpGastaAtributos + xpGastaClasses);
+
+        if (expRestante < 0) {
+            alert("Ponto de Experiência insuficiente, consulte Experiência Total e Restante.");
+            if (ultimoEstadoValido) {
+                carregarDadosNaTela(ultimoEstadoValido);
+            }
+            return;
+        }
+
+        document.getElementById('expRestante').value = expRestante;
+
+        let racaSelecionada = document.getElementById('selectRaca').value;
+        let acoesDaRaca = [];
+        let talentosDaRaca = [];
+        if (racaSelecionada && typeof databaseLocal !== 'undefined' && databaseLocal.racas && databaseLocal.racas[racaSelecionada]) {
+            acoesDaRaca.push(...(databaseLocal.racas[racaSelecionada].acoes_raca || []));
+            talentosDaRaca.push(...(databaseLocal.racas[racaSelecionada].talentos_raca || []));
+        }
+
+        sincronizarAcessorioNosTestes();
+
+        listaTestes.forEach(t => {
+            let inputEquip = document.getElementById(`equip_${t.id}`);
+            let valorBaseAtributo = parseInt(document.getElementById(t.attrRef).value) || 0;
+            document.getElementById(`base_${t.id}`).innerText = valorBaseAtributo;
+
+            let peric = parseInt(document.getElementById(`peric_${t.id}`).value) || 0;
+            let rc = parseInt(document.getElementById(`rc_${t.id}`).value) || 0;
+            let equip = parseInt(inputEquip.value) || 0;
+            let temp = parseInt(document.getElementById(`temp_${t.id}`).value) || 0;
+
+            let totalTeste = valorBaseAtributo + peric + rc + equip + temp;
+            document.getElementById(`total_${t.id}`).innerText = totalTeste;
+        });
+
+        let maoPriTipo = document.getElementById('eqMaoPrimariaTipo').value;
+        atualizarEstadoMaoSecundaria(maoPriTipo, true);
+
+        let maoSecTipo = document.getElementById('eqMaoSecundariaTipo').value;
+        let modMaoPri = parseInt(document.getElementById('eqMaoPrimariaMod').value) || 0;
+        let modMaoSec = parseInt(document.getElementById('eqMaoSecundariaMod').value) || 0;
+
+        sincronizarEscudosNasDefesas(maoPriTipo, maoSecTipo, modMaoPri, modMaoSec);
+
+        let bonusDefFis = parseInt(document.getElementById('bonusDefFisica').value) || 0;
+        let bonusDefMag = parseInt(document.getElementById('bonusDefMagica').value) || 0;
+        let bonusMalicia = parseInt(document.getElementById('bonusMalicia').value) || 0;
+        let bonusEsquiva = parseInt(document.getElementById('bonusEsquiva').value) || 0;
+
+        let modCorpoFis = parseInt(document.getElementById('eqCorpoModFis').value) || 0;
+        let modCorpoMag = parseInt(document.getElementById('eqCorpoModMag').value) || 0;
+
+        let defFisTotal = fisico + 4 + modCorpoFis + bonusDefFis;
+        let defMagTotal = mental + 4 + modCorpoMag + bonusDefMag;
+        let maliciaTotal = (social * 2) + 6 + bonusMalicia;
+        let esquivaTotal = (cognitivo * 2) + 6 + bonusEsquiva;
+
+        document.getElementById('totDefFisica').innerText = defFisTotal;
+        document.getElementById('totDefMagica').innerText = defMagTotal;
+        document.getElementById('totMalicia').innerText = maliciaTotal;
+        document.getElementById('totEsquiva').innerText = esquivaTotal;
+
+        document.getElementById('reFisico').innerText = fisico;
+        document.getElementById('reMental').innerText = mental;
+        document.getElementById('reSocial').innerText = social;
+        document.getElementById('reCognitivo').innerText = cognitivo;
+
+        let multVida = parseInt(document.getElementById('multVida').value) || 5;
+        let multPoder = parseInt(document.getElementById('multPoder').value) || 5;
+        let pvAdicional = parseInt(document.getElementById('pvAdicional').value) || 0;
+        let ppAdicional = parseInt(document.getElementById('ppAdicional').value) || 0;
+
+        let pvTotal = Math.floor(expTotal / 200) + (fisico * multVida) + pvAdicional;
+        let ppTotal = Math.floor(expTotal / 200) + (mental * multPoder) + ppAdicional;
+        
+        document.getElementById('valPVTotal').innerText = pvTotal;
+        document.getElementById('valPPTotal').innerText = ppTotal;
+        document.getElementById('valPVDebilitado').innerText = "≤ " + Math.floor(pvTotal * 0.3);
+        document.getElementById('valPPExausto').innerText = "≤ " + Math.floor(ppTotal * 0.3);
+
+        let deslocamento = (cognitivo * 2) + 2;
+        document.getElementById('valDeslocamento').innerText = deslocamento + " m²";
+
+        let pesoSobrepeso = fisico + 3;
+        let pesoMaximo = fisico + 6;
+        document.getElementById('cargaSobrepeso').innerText = pesoSobrepeso;
+        document.getElementById('cargaMaximo').innerText = pesoMaximo;
+
+        const linhasItens = document.querySelectorAll('#tabelaItensBody tr');
+        let pesoTotal = linhasItens.length;
+        document.getElementById('cargaPesoTotal').innerText = pesoTotal;
+
+        const boxPeso = document.getElementById('boxPesoTotal');
+        if (pesoTotal > pesoMaximo) {
+            boxPeso.style.background = '#f5b7b1';
+        } else if (pesoTotal >= pesoSobrepeso) {
+            boxPeso.style.background = '#f9e79f';
+        } else {
+            boxPeso.style.background = '#D0CECE';
+        }
+
+        // Talentos
+        const containerTalentos = document.getElementById('listaTalentosContainer');
+        containerTalentos.innerHTML = '';
+        
+        let talentosUnicos = [...new Set([...talentosDaRaca, ...talentosDaClasse])];
+        let talentosFiltrados = talentosUnicos.filter(talentoId => !talentosDispensados.includes(talentoId));
+
+        let listaTalentosFinal = [];
+        talentosFiltrados.forEach(talentoId => {
+            if (typeof databaseLocal !== 'undefined' && databaseLocal.talentos && databaseLocal.talentos[talentoId]) {
+                listaTalentosFinal.push({ idAuto: talentoId, ...databaseLocal.talentos[talentoId] });
+            }
+        });
+        talentosManuais.forEach(tm => listaTalentosFinal.push(tm));
+
+        if (listaTalentosFinal.length === 0) {
+            containerTalentos.innerHTML = `<div style="text-align: center; color: #666; padding: 10px; font-size: 0.9rem;">Nenhum talento ativo no momento.</div>`;
+        } else {
+            listaTalentosFinal.forEach(tal => {
+                let div = document.createElement('div');
+                div.className = 'action-card';
+
+                let botaoRemoverTalento = '';
+                if (tal.id && tal.id.startsWith('talento_manual_')) {
+                    botaoRemoverTalento = `<button type="button" onclick="removerTalentoManual('${tal.id}')" class="btn-small btn-danger" style="width:auto; margin:0;">X</button>`;
+                } else if (tal.idAuto) {
+                    botaoRemoverTalento = `<button type="button" onclick="dispensarTalento('${tal.idAuto}')" class="btn-small btn-danger" style="width:auto; margin:0;" title="Remover talento">X</button>`;
+                }
+
+                div.innerHTML = `
+                    <div class="action-title">
+                        <span>${tal.nome}</span>
+                        ${botaoRemoverTalento}
+                    </div>
+                    <div class="action-details">
+                        <strong>Origem:</strong> ${tal.origem || 'Especial'}<br>
+                        <em>${tal.descricao}</em>
+                    </div>
+                `;
+                containerTalentos.appendChild(div);
+            });
+        }
+
+        // Ações e Magias de Combate
+        const containerAcoes = document.getElementById('listaAcoesContainer');
+        containerAcoes.innerHTML = '';
+
+        let acoesParaExibirObj = [];
+        
+        CHAVES_ACOES_BASICAS.forEach(id => {
+            if (!isAcaoDispensada(id) && typeof databaseLocal !== 'undefined' && databaseLocal.acoes && databaseLocal.acoes[id]) {
+                acoesParaExibirObj.push({ ...databaseLocal.acoes[id], idAuto: id, dispensaKey: id, isBasica: true });
+            }
+        });
+
+        [...new Set(acoesDaRaca)].forEach(id => {
+            if (!isAcaoDispensada(id) && typeof databaseLocal !== 'undefined' && databaseLocal.acoes && databaseLocal.acoes[id]) {
+                acoesParaExibirObj.push({ ...databaseLocal.acoes[id], idAuto: id, dispensaKey: id, isBasica: false });
+            }
+        });
+
+        [...new Set(acoesDaClasse)].forEach(id => {
+            if (!isAcaoDispensada(id) && typeof databaseLocal !== 'undefined' && databaseLocal.acoes && databaseLocal.acoes[id]) {
+                acoesParaExibirObj.push({ ...databaseLocal.acoes[id], idAuto: id, dispensaKey: id, isBasica: false });
+            }
+        });
+
+        [...new Set(acoesExtrasBanco)].forEach(id => {
+            if (!CHAVES_ACOES_BASICAS.includes(id) && typeof databaseLocal !== 'undefined' && databaseLocal.acoes && databaseLocal.acoes[id]) {
+                acoesParaExibirObj.push({ ...databaseLocal.acoes[id], idExtraBanco: id, isBasica: false });
+            }
+        });
+
+        let rawMaoPri = obterAcoesDeEquipamento(maoPriTipo);
+        let rawMaoSec = obterAcoesDeEquipamento(maoSecTipo);
+        const mesmoTipoNasDuasMaos = Boolean(maoPriTipo && maoSecTipo && maoPriTipo === maoSecTipo);
+
+        rawMaoPri.forEach(id => {
+            if (!databaseLocal?.acoes?.[id]) return;
+            if (isAcaoDispensada(id, 'principal')) return;
+
+            const acaoDB = databaseLocal.acoes[id];
+            const classeMao = classificarMaoAcao(id, acaoDB);
+            if (classeMao === 'secundaria') return;
+
+            const rotulo = (mesmoTipoNasDuasMaos && !nomeJaIndicaMao(acaoDB.nome)) ? 'Mão Principal' : '';
+
+            acoesParaExibirObj.push({
+                ...acaoDB,
+                idAuto: id,
+                dispensaKey: buildDispensaKey(id, 'principal'),
+                isBasica: false,
+                modArmaContexto: modMaoPri,
+                maoRotulo: rotulo
+            });
+        });
+
+        rawMaoSec.forEach(id => {
+            if (!databaseLocal?.acoes?.[id]) return;
+            if (isAcaoDispensada(id, 'secundaria')) return;
+
+            const acaoDB = databaseLocal.acoes[id];
+            const classeMao = classificarMaoAcao(id, acaoDB);
+            if (classeMao === 'principal') return;
+
+            if (!mesmoTipoNasDuasMaos && classeMao === 'neutra' && rawMaoPri.includes(id)) {
+                return;
+            }
+
+            const rotulo = (mesmoTipoNasDuasMaos && classeMao === 'neutra' && !nomeJaIndicaMao(acaoDB.nome))
+                ? 'Mão Secundária'
+                : '';
+
+            acoesParaExibirObj.push({
+                ...acaoDB,
+                idAuto: id,
+                dispensaKey: buildDispensaKey(id, 'secundaria'),
+                isBasica: false,
+                modArmaContexto: modMaoSec,
+                maoRotulo: rotulo
+            });
+        });
+
+        acoesManuais.forEach(a => {
+            let modManual = 0;
+            let rotuloManual = '';
+            if (a.origem === 'Arma - Mão Principal') {
+                modManual = modMaoPri;
+                rotuloManual = nomeJaIndicaMao(a.nome) ? '' : 'Mão Principal';
+            } else if (a.origem === 'Arma - Mão Secundária') {
+                modManual = modMaoSec;
+                rotuloManual = nomeJaIndicaMao(a.nome) ? '' : 'Mão Secundária';
+            }
+            acoesParaExibirObj.push({
+                ...a,
+                modArmaContexto: modManual,
+                maoRotulo: rotuloManual
+            });
+        });
+
+        let acoesFiltradas = acoesParaExibirObj.filter(acao => {
+            if (filtroAcaoAtual === 'Todas') return true;
+            return removerAcentos(acao.tipo).includes(removerAcentos(filtroAcaoAtual));
+        });
+
+        if (acoesFiltradas.length === 0) {
+            containerAcoes.innerHTML = `<div style="text-align: center; color: #666; padding: 10px; font-size: 0.9rem;">Nenhuma ação encontrada para o tipo "${filtroAcaoAtual}".</div>`;
+            return;
+        }
+
+        acoesFiltradas.forEach(acao => {
+            let totalVisual = calcularTotalAcao(acao.formula, acao.modArmaContexto || 0);
+            let div = document.createElement('div');
+            div.className = 'action-card';
+
+            let botaoRemover = '';
+            if (acao.id && acao.id.startsWith('manual_')) {
+                botaoRemover = `<button type="button" onclick="removerAcaoManual('${acao.id}')" class="btn-small btn-danger" style="width:auto; margin:0;">X</button>`;
+            } else if (acao.idExtraBanco) {
+                botaoRemover = `<button type="button" onclick="removerAcaoExtraBanco('${acao.idExtraBanco}')" class="btn-small btn-danger" style="width:auto; margin:0;" title="Remover ação">X</button>`;
+            } else if (acao.dispensaKey && !acao.isBasica) {
+                botaoRemover = `<button type="button" onclick="dispensarAcaoAutomatica('${acao.dispensaKey}')" class="btn-small btn-danger" style="width:auto; margin:0;" title="Remover ação">X</button>`;
+            }
+
+            let badgeMao = acao.maoRotulo ? `<span class="mao-badge">${acao.maoRotulo}</span>` : '';
+
+            div.innerHTML = `
+                <div class="action-title">
+                    <span>${acao.nome}${badgeMao}</span>
+                    <div style="display:flex; align-items:center; gap:5px; flex-shrink:0;">
+                        <span class="total-badge">Total: <strong>${totalVisual}</strong></span>
+                        ${botaoRemover}
+                    </div>
+                </div>
+                <div class="action-details">
+                    <strong>Tipo:</strong> ${acao.tipo} | 
+                    <strong>Origem:</strong> ${acao.origem} | 
+                    <strong>Natureza:</strong> ${acao.natureza}<br>
+                    <strong>Defesa:</strong> ${acao.defesa} | 
+                    <strong>Teste:</strong> ${acao.teste} | 
+                    <strong>AdE:</strong> ${acao.ade}<br>
+                    <strong>Gasto:</strong> ${acao.gasto} | 
+                    <strong>Fórmula:</strong> ${acao.formula}<br>
+                    <strong>Crítico:</strong> ${acao.critico}<br>
+                    <em>${acao.descricao}</em>
+                </div>
+            `;
+            containerAcoes.appendChild(div);
+        });
+
+        ultimoEstadoValido = montarObjetoFicha();
+    }
+
+    function montarObjetoFicha() {
+        const itens = [];
+        document.querySelectorAll('#tabelaItensBody tr').forEach(tr => {
+            itens.push({
+                nome: tr.querySelector('.item-nome').value,
+                qtd: tr.querySelector('.item-qtd').value,
+                tipo: tr.dataset.tipoItem || ''
+            });
+        });
+
+        const classesSalvas = [];
+        document.querySelectorAll('#tabelaClassesBody tr').forEach(tr => {
+            classesSalvas.push({
+                nome: tr.querySelector('.cls-nome').innerText,
+                nivel: tr.querySelector('.cls-nivel').value
+            });
+        });
+
+        const testesSalvos = {};
+        listaTestes.forEach(t => {
+            testesSalvos[t.id] = {
+                peric: document.getElementById(`peric_${t.id}`)?.value ?? '',
+                rc: document.getElementById(`rc_${t.id}`)?.value ?? '',
+                equip: document.getElementById(`equip_${t.id}`)?.value ?? '',
+                temp: document.getElementById(`temp_${t.id}`)?.value ?? ''
+            };
+        });
+
+        const pvAtualCalc = avaliarExpressaoSimples(document.getElementById('valPVAtual').value) ?? (parseInt(document.getElementById('valPVAtual').dataset.ultimoValor || '0', 10) || 0);
+        const ppAtualCalc = avaliarExpressaoSimples(document.getElementById('valPPAtual').value) ?? (parseInt(document.getElementById('valPPAtual').dataset.ultimoValor || '0', 10) || 0);
+
+        return {
+            nome: document.getElementById('nome').value,
+            raca: document.getElementById('selectRaca').value,
+            idade: document.getElementById('idade').value,
+            identidade: document.getElementById('identidade').value,
+            aparencia: document.getElementById('aparencia').value,
+            caracteristicas: document.getElementById('caracteristicas').value,
+            foto: fotoPersonagemBase64,
+            expTotal: document.getElementById('expTotal').value,
+            fisico: document.getElementById('attrFisico').value,
+            mental: document.getElementById('attrMental').value,
+            social: document.getElementById('attrSocial').value,
+            cognitivo: document.getElementById('attrCognitivo').value,
+            testes: testesSalvos,
+            bonusDefFisica: document.getElementById('bonusDefFisica').value,
+            bonusDefMagica: document.getElementById('bonusDefMagica').value,
+            bonusMalicia: document.getElementById('bonusMalicia').value,
+            bonusEsquiva: document.getElementById('bonusEsquiva').value,
+            estadoEquipBonus: { ...estadoEquipBonus },
+            multVida: document.getElementById('multVida').value,
+            multPoder: document.getElementById('multPoder').value,
+            pvAdicional: document.getElementById('pvAdicional').value,
+            ppAdicional: document.getElementById('ppAdicional').value,
+            pvAtual: String(pvAtualCalc),
+            ppAtual: String(ppAtualCalc),
+            desmaios: document.getElementById('valDesmaios').value,
+            motivacao: document.getElementById('valMotivacao').value,
+            moeda: document.getElementById('valMoeda').value,
+            eqMaoPrimariaNome: document.getElementById('eqMaoPrimariaNome').value,
+            eqMaoPrimariaTipo: document.getElementById('eqMaoPrimariaTipo').value,
+            eqMaoPrimariaMod: document.getElementById('eqMaoPrimariaMod').value,
+            eqMaoSecundariaNome: document.getElementById('eqMaoSecundariaNome').value,
+            eqMaoSecundariaTipo: document.getElementById('eqMaoSecundariaTipo').value,
+            eqMaoSecundariaMod: document.getElementById('eqMaoSecundariaMod').value,
+            eqCorpoNome: document.getElementById('eqCorpoNome').value,
+            eqCorpoModFis: document.getElementById('eqCorpoModFis').value,
+            eqCorpoModMag: document.getElementById('eqCorpoModMag').value,
+            eqAcessorioNome: document.getElementById('eqAcessorioNome').value,
+            eqAcessorioTesteRef: document.getElementById('eqAcessorioTesteRef').value,
+            eqAcessorioMod: document.getElementById('eqAcessorioMod').value,
+            classes: classesSalvas,
+            itens: itens,
+            acoesManuais: acoesManuais,
+            acoesExtrasBanco: acoesExtrasBanco,
+            talentosManuais: talentosManuais,
+            acoesDispensadas: acoesDispensadas,
+            talentosDispensados: talentosDispensados
+        };
+    }
+
+    function salvarFicha() {
+        const fichaData = montarObjetoFicha();
+        localStorage.setItem('rpg_homebrew_ficha', JSON.stringify(fichaData));
+
+        let dataStr = "data:text/json;charset=utf-8," + encodeURIComponent(JSON.stringify(fichaData, null, 2));
+        let downloadAnchor = document.createElement('a');
+        downloadAnchor.setAttribute("href", dataStr);
+        let nomeArquivo = (fichaData.nome ? fichaData.nome.toLowerCase().replace(/\s+/g, '_') : 'personagem') + '_ficha.json';
+        downloadAnchor.setAttribute("download", nomeArquivo);
+        document.body.appendChild(downloadAnchor);
+        downloadAnchor.click();
+        downloadAnchor.remove();
+
+        alert('Ficha salva localmente e arquivo JSON exportado com sucesso!');
+    }
+
+    function carregarDadosNaTela(data) {
+        document.getElementById('nome').value = data.nome || '';
+        document.getElementById('selectRaca').value = data.raca || '';
+        document.getElementById('idade').value = data.idade || '';
+        document.getElementById('identidade').value = data.identidade || '';
+        document.getElementById('aparencia').value = data.aparencia || '';
+        document.getElementById('caracteristicas').value = data.caracteristicas || '';
+        
+        if (data.foto) {
+            fotoPersonagemBase64 = data.foto;
+            let preview = document.getElementById('avatarPreview');
+            preview.src = fotoPersonagemBase64;
+            preview.innerText = '';
+        } else {
+            removerFotoPersonagem();
+        }
+
+        document.getElementById('expTotal').value = data.expTotal || 2000;
+        document.getElementById('attrFisico').value = data.fisico !== undefined ? data.fisico : '';
+        document.getElementById('attrMental').value = data.mental !== undefined ? data.mental : '';
+        document.getElementById('attrSocial').value = data.social !== undefined ? data.social : '';
+        document.getElementById('attrCognitivo').value = data.cognitivo !== undefined ? data.cognitivo : '';
+
+        listaTestes.forEach(t => {
+            const salvoTeste = data.testes && data.testes[t.id] ? data.testes[t.id] : {};
+            document.getElementById(`peric_${t.id}`).value = salvoTeste.peric !== undefined ? salvoTeste.peric : '';
+            document.getElementById(`rc_${t.id}`).value = salvoTeste.rc !== undefined ? salvoTeste.rc : '';
+            document.getElementById(`equip_${t.id}`).value = salvoTeste.equip !== undefined ? salvoTeste.equip : '';
+            document.getElementById(`temp_${t.id}`).value = salvoTeste.temp !== undefined ? salvoTeste.temp : '';
+        });
+
+        document.getElementById('bonusDefFisica').value = data.bonusDefFisica !== undefined ? data.bonusDefFisica : '';
+        document.getElementById('bonusDefMagica').value = data.bonusDefMagica !== undefined ? data.bonusDefMagica : '';
+        document.getElementById('bonusMalicia').value = data.bonusMalicia !== undefined ? data.bonusMalicia : '';
+        document.getElementById('bonusEsquiva').value = data.bonusEsquiva !== undefined ? data.bonusEsquiva : '';
+
+        document.getElementById('multVida').value = data.multVida || 5;
+        document.getElementById('multPoder').value = data.multPoder || 5;
+        document.getElementById('pvAdicional').value = data.pvAdicional || 0;
+        document.getElementById('ppAdicional').value = data.ppAdicional || 0;
+
+        const pvInicial = String(data.pvAtual ?? 0);
+        const ppInicial = String(data.ppAtual ?? 0);
+        const pvEl = document.getElementById('valPVAtual');
+        const ppEl = document.getElementById('valPPAtual');
+        pvEl.value = pvInicial;
+        pvEl.dataset.ultimoValor = String(avaliarExpressaoSimples(pvInicial) ?? 0);
+        ppEl.value = ppInicial;
+        ppEl.dataset.ultimoValor = String(avaliarExpressaoSimples(ppInicial) ?? 0);
+
+        document.getElementById('valDesmaios').value = data.desmaios || 0;
+        document.getElementById('valMotivacao').value = data.motivacao || 0;
+        document.getElementById('valMoeda').value = data.moeda || 0;
+
+        document.getElementById('eqMaoPrimariaNome').value = data.eqMaoPrimariaNome || '';
+        document.getElementById('eqMaoPrimariaTipo').value = data.eqMaoPrimariaTipo || '';
+        document.getElementById('eqMaoPrimariaMod').value = data.eqMaoPrimariaMod || '';
+        document.getElementById('eqMaoSecundariaNome').value = data.eqMaoSecundariaNome || '';
+        document.getElementById('eqMaoSecundariaTipo').value = data.eqMaoSecundariaTipo || '';
+        document.getElementById('eqMaoSecundariaMod').value = data.eqMaoSecundariaMod || '';
+        atualizarEstadoMaoSecundaria(data.eqMaoPrimariaTipo || '', true);
+
+        document.getElementById('eqCorpoNome').value = data.eqCorpoNome || '';
+        document.getElementById('eqCorpoModFis').value = data.eqCorpoModFis || '';
+        document.getElementById('eqCorpoModMag').value = data.eqCorpoModMag || '';
+        document.getElementById('eqAcessorioNome').value = data.eqAcessorioNome || '';
+        document.getElementById('eqAcessorioTesteRef').value = data.eqAcessorioTesteRef || '';
+        document.getElementById('eqAcessorioMod').value = data.eqAcessorioMod || '';
+
+        if (data.estadoEquipBonus) {
+            estadoEquipBonus = {
+                acessorioRef: data.estadoEquipBonus.acessorioRef || '',
+                acessorioBonus: Number(data.estadoEquipBonus.acessorioBonus) || 0,
+                acessorioManualExtra: Number(data.estadoEquipBonus.acessorioManualExtra) || 0,
+                escudoFisBonus: Number(data.estadoEquipBonus.escudoFisBonus) || 0,
+                escudoFisManualExtra: Number(data.estadoEquipBonus.escudoFisManualExtra) || 0,
+                escudoMagBonus: Number(data.estadoEquipBonus.escudoMagBonus) || 0,
+                escudoMagManualExtra: Number(data.estadoEquipBonus.escudoMagManualExtra) || 0
+            };
+        } else {
+            const accRef = data.eqAcessorioTesteRef || '';
+            const accMod = parseInt(data.eqAcessorioMod, 10) || 0;
+            const accAtual = accRef ? (parseInt(data.testes?.[accRef]?.equip, 10) || 0) : 0;
+
+            const mpTipo = data.eqMaoPrimariaTipo || '';
+            const msTipo = data.eqMaoSecundariaTipo || '';
+            const mpMod = parseInt(data.eqMaoPrimariaMod, 10) || 0;
+            const msMod = parseInt(data.eqMaoSecundariaMod, 10) || 0;
+
+            const escFis = (mpTipo === 'escudo' ? mpMod : 0) + (msTipo === 'escudo' ? msMod : 0);
+            const escMag = (mpTipo === 'escudo_do_conjurador' ? mpMod : 0) + (msTipo === 'escudo_do_conjurador' ? msMod : 0);
+
+            const defFisAtual = parseInt(data.bonusDefFisica, 10) || 0;
+            const defMagAtual = parseInt(data.bonusDefMagica, 10) || 0;
+
+            estadoEquipBonus = {
+                acessorioRef: accRef,
+                acessorioBonus: accRef ? accMod : 0,
+                acessorioManualExtra: accRef ? Math.max(0, accAtual - accMod) : 0,
+                escudoFisBonus: escFis,
+                escudoFisManualExtra: (mpTipo === 'escudo' || msTipo === 'escudo') ? Math.max(0, defFisAtual - escFis) : 0,
+                escudoMagBonus: escMag,
+                escudoMagManualExtra: (mpTipo === 'escudo_do_conjurador' || msTipo === 'escudo_do_conjurador') ? Math.max(0, defMagAtual - escMag) : 0
+            };
+        }
+
+        document.getElementById('tabelaClassesBody').innerHTML = '';
+        document.getElementById('tabelaItensBody').innerHTML = '';
+
+        if (data.classes && data.classes.length > 0) {
+            data.classes.forEach(c => adicionarClasse(c.nome, c.nivel));
+        }
+
+        if (data.itens && data.itens.length > 0) {
+            data.itens.forEach(i => {
+                const tr = document.createElement('tr');
+                tr.dataset.tipoItem = i.tipo || '';
+                tr.innerHTML = `
+                    <td><input type="text" class="item-nome" value="${i.nome || ''}" placeholder="Nome do item..."></td>
+                    <td><input type="number" class="item-qtd" value="${i.qtd || 1}" min="1" onchange="recalcularTudo()"></td>
+                    <td>
+                        <div style="display:flex; gap:3px; justify-content:center;">
+                            <button type="button" onclick="venderItem(this)" class="btn-small btn-sell" style="margin:0; padding:2px 5px;" title="Vender item">$</button>
+                            <button type="button" onclick="removerItem(this)" class="btn-small btn-danger" style="margin:0; padding:2px 6px;" title="Remover item">X</button>
+                        </div>
+                    </td>
+                `;
+                document.getElementById('tabelaItensBody').appendChild(tr);
+            });
+        }
+
+        acoesManuais = data.acoesManuais || [];
+        acoesExtrasBanco = (data.acoesExtrasBanco || []).filter(id => !CHAVES_ACOES_BASICAS.includes(id));
+        talentosManuais = data.talentosManuais || [];
+        acoesDispensadas = data.acoesDispensadas || [];
+        talentosDispensados = data.talentosDispensados || [];
+
+        recalcularTudo();
+        ultimoEstadoValido = montarObjetoFicha();
+    }
+
+    function dispararCarregarPersonagem() {
+        document.getElementById('inputFilePersonagem').click();
+    }
+
+    function carregarPersonagemArquivo(event) {
+        let file = event.target.files[0];
+        if (!file) return;
+
+        let reader = new FileReader();
+        reader.onload = function(e) {
+            try {
+                let data = JSON.parse(e.target.result);
+                carregarDadosNaTela(data);
+                alert('Personagem carregado com sucesso!');
+            } catch (err) {
+                alert('Erro ao ler o arquivo JSON do personagem.');
+            }
+        };
+        reader.readAsText(file);
+        event.target.value = '';
+    }
+
+    document.addEventListener('keydown', (e) => {
+        if (e.key === 'Escape') {
+            fecharModalOutrasAcoes();
+            fecharModalComprarItens();
+            fecharModalAjuda();
+        }
+    });
+
+    window.onload = function() {
+        renderizarTestes();
+        inicializarArrastoModal();
+        removerFotoPersonagem();
+
+        const salva = localStorage.getItem('rpg_homebrew_ficha');
+        if (salva) {
+            try {
+                const data = JSON.parse(salva);
+                carregarDadosNaTela(data);
+            } catch (e) {
+                ultimoEstadoValido = montarObjetoFicha();
+                recalcularTudo();
+            }
+        } else {
+            ultimoEstadoValido = montarObjetoFicha();
+            recalcularTudo();
+        }
+    };
+</script>
+
+</body>
+</html>

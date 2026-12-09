@@ -1,0 +1,23 @@
+{
+  "name": "Ficha de RPG - 20Age",
+  "short_name": "Ficha 20Age",
+  "description": "Ficha interativa de RPG do sistema 20Age.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#ffffff",
+  "theme_color": "#000000",
+  "orientation": "portrait",
+  "icons": [
+    {
+      "src": "20age_novo.png",
+      "sizes": "192x192",
+      "type": "image/png"
+    },
+    {
+      "src": "20age_novo.png",
+      "sizes": "512x512",
+      "type": "image/png"
+    }
+  ]
+}
