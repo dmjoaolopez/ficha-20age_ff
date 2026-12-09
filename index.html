@@ -5,6 +5,9 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Ficha de RPG - 20Age</title>
 	<link rel="manifest" href="manifest.json">
+	<link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Patrick+Hand&display=swap" rel="stylesheet">
 	<meta name="theme-color" content="#000000">
 	<meta name="apple-mobile-web-app-capable" content="yes">
 	<meta name="apple-mobile-web-app-status-bar-style" content="black">
@@ -20,14 +23,15 @@
             --accent-gray: #D0CECE;
         }
 
-        body {
+		body {
             font-family: "Arial Narrow", Arial, sans-serif;
             background-color: var(--bg-color);
             color: var(--text-color);
             margin: 0;
             padding: 10px;
-            padding-top: 50px;
+            padding-top: 56px;
             position: relative;
+            overflow-x: hidden;
         }
 
         body::before {
@@ -46,7 +50,7 @@
             pointer-events: none;
         }
 
-        /* MENU SUPERIOR FIXO */
+		/* MENU SUPERIOR FIXO */
         .top-menu {
             position: fixed;
             top: 0;
@@ -57,36 +61,56 @@
             display: flex;
             justify-content: space-between;
             align-items: center;
-            padding: 8px 15px;
+            flex-wrap: wrap;
+            gap: 6px;
+            padding: 8px 12px;
             box-sizing: border-box;
             z-index: 1000;
             border-bottom: 2px solid #333;
-            font-family: "Ink Free", Impact, fantasy;
+            font-family: 'Patrick Hand', "Ink Free", cursive;
             font-weight: bold;
         }
 
-        .top-menu .menu-title { font-size: 1.1rem; letter-spacing: 1px; }
-        .top-menu .menu-buttons { display: flex; gap: 10px; }
+        .top-menu .menu-title {
+            font-size: 1.05rem;
+            letter-spacing: 0.5px;
+            min-width: 0;
+        }
+        .top-menu .menu-buttons {
+            display: flex;
+            gap: 6px;
+            flex-wrap: wrap;
+            justify-content: flex-end;
+            flex-shrink: 0;
+        }
 
         .menu-btn {
             background-color: #333333;
             color: #ffffff;
             border: 1px solid #777;
-            padding: 4px 10px;
-            font-size: 0.85rem;
+            padding: 4px 8px;
+            font-size: 0.8rem;
             cursor: pointer;
             border-radius: 2px;
-            font-family: "Ink Free", Impact, fantasy;
+            font-family: 'Patrick Hand', "Ink Free", cursive;
             font-weight: bold;
             margin: 0;
             box-shadow: none;
             width: auto;
+            white-space: nowrap;
         }
         .menu-btn:hover { background-color: #555555; }
         .menu-btn-danger { background-color: #78281f; border-color: #a93226; }
         .menu-btn-danger:hover { background-color: #a93226; }
 
-        .container { max-width: 600px; margin: 0 auto; position: relative; z-index: 1; }
+		.container {
+            width: 100%;
+            max-width: 600px;
+            margin: 0 auto;
+            position: relative;
+            z-index: 1;
+            box-sizing: border-box;
+        }
 
         .card-header {
             display: flex;
@@ -99,7 +123,7 @@
         }
 
         .card-header h2 {
-            font-family: "Ink Free", Impact, fantasy;
+            font-family: 'Patrick Hand', "Ink Free", cursive;
             font-weight: bold;
             color: var(--primary-color);
             font-size: 1.4rem;
@@ -126,7 +150,7 @@
         .card-body.collapsed { display: none; }
 
         h3 {
-            font-family: "Ink Free", Impact, fantasy;
+            font-family: 'Patrick Hand', "Ink Free", cursive;
             font-weight: bold;
             color: var(--primary-color);
             text-align: left;
@@ -150,7 +174,7 @@
 
         label {
             display: block;
-            font-family: "Ink Free", Impact, fantasy;
+            font-family: 'Patrick Hand', "Ink Free", cursive;
             font-size: 0.95rem;
             font-weight: bold;
             margin-top: 6px;
@@ -177,7 +201,7 @@
         }
 
         button {
-            font-family: "Ink Free", Impact, fantasy;
+            font-family: 'Patrick Hand', "Ink Free", cursive;
             font-weight: bold;
             background-color: #000000;
             color: white;
@@ -192,7 +216,7 @@
         }
         button:hover { background-color: #333333; }
 
-        .btn-small { padding: 4px 8px; font-size: 0.85rem; margin-top: 2px; width: auto; font-family: "Ink Free", Impact, fantasy; font-weight: bold; }
+        .btn-small { padding: 4px 8px; font-size: 0.85rem; margin-top: 2px; width: auto; font-family: 'Patrick Hand', "Ink Free", cursive; font-weight: bold; }
         .btn-danger { background-color: #a93226; }
         .btn-danger:hover { background-color: #78281f; }
         .btn-sell { background-color: #1e6f38; }
@@ -262,7 +286,7 @@
 
         table { width: 100%; border-collapse: collapse; margin-top: 8px; font-size: 0.85rem; }
         th, td { border: 1px solid #000; padding: 4px; text-align: center; background: rgba(255, 255, 255, 0.75); }
-        th { font-family: "Ink Free", Impact, fantasy; font-size: 0.95rem; background-color: var(--accent-gray); color: #000; font-weight: bold; }
+        th { font-family: 'Patrick Hand', "Ink Free", cursive; font-size: 0.95rem; background-color: var(--accent-gray); color: #000; font-weight: bold; }
         td input, td select { padding: 3px; font-size: 0.85rem; text-align: center; }
         td:first-child { text-align: left; font-weight: bold; }
 
@@ -275,7 +299,7 @@
             border-radius: 2px;
         }
         .action-title {
-            font-family: "Ink Free", Impact, fantasy;
+            font-family: 'Patrick Hand', "Ink Free", cursive;
             font-size: 1.1rem;
             font-weight: bold;
             display: flex;
@@ -312,7 +336,7 @@
             padding-bottom: 6px;
         }
         .tab-btn {
-            font-family: "Ink Free", Impact, fantasy;
+            font-family: 'Patrick Hand', "Ink Free", cursive;
             font-size: 0.85rem;
             font-weight: bold;
             padding: 4px 8px;
